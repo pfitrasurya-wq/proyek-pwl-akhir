@@ -1,0 +1,722 @@
+/* Reset dasar agar ukuran dan jarak elemen konsisten di semua browser */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Pengaturan dasar halaman dengan latar belakang netral polos */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f5f5f5;
+    color: #222222;
+}
+
+/* Wadah utama untuk menengahkan kotak login secara horizontal dan vertikal */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Kotak login berwarna putih dengan sudut membulat dan bayangan tipis */
+.login-card {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 32px 28px;
+    border-radius: 10px;
+    border: 1px solid #ececec;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* Wadah logo di bagian atas card */
+.login-logo {
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-logo-img {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* Judul utama halaman login */
+.login-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: #222222;
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+/* Teks informasi alamat dan jam operasional di bawah judul */
+.login-subtitle {
+    font-size: 13px;
+    color: #666666;
+    text-align: center;
+    line-height: 1.4;
+    margin-bottom: 20px;
+}
+
+/* Garis pemisah tipis antara header dan form */
+.login-divider {
+    border: none;
+    border-top: 1px solid #e5e5e5;
+    margin-bottom: 20px;
+}
+
+/* Pembungkus setiap pasangan label dan input */
+.form-group {
+    margin-bottom: 16px;
+}
+
+/* Label untuk kolom input */
+.form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333333;
+    margin-bottom: 6px;
+}
+
+/* Kolom input email dan password */
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #222222;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    outline: none;
+}
+
+/* Warna bingkai saat kolom input sedang aktif */
+.form-input:focus {
+    border-color: #6b4c35;
+}
+
+/* Tombol Masuk berwarna cokelat tua memenuhi lebar card */
+.login-button {
+    width: 100%;
+    padding: 11px;
+    margin-top: 4px;
+    background-color: #6b4c35;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Efek warna lebih gelap saat tombol diarahkan kursor */
+.login-button:hover {
+    background-color: #563c29;
+}
+
+/* Teks ajakan daftar akun di bagian bawah card */
+.login-footer {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 13px;
+    color: #555555;
+}
+
+/* Tautan Daftar di sini */
+.login-link {
+    color: #5a3d28;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.login-link:hover {
+    text-decoration: underline;
+}
+
+/* ===== Halaman Registrasi Pelanggan ===== */
+
+/* Wadah utama untuk menengahkan kotak registrasi di tengah halaman */
+.register-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 20px;
+}
+
+/* Kotak registrasi berwarna putih dengan sudut membulat dan bayangan tipis */
+.register-card {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px 28px;
+    border-radius: 10px;
+    border: 1px solid #ececec;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* Bagian header kartu registrasi */
+.register-header {
+    text-align: center;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+/* Judul halaman registrasi */
+.register-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: #222222;
+    margin-bottom: 6px;
+}
+
+/* Subjudul penjelasan singkat di bawah judul */
+.register-subtitle {
+    font-size: 13px;
+    color: #666666;
+    line-height: 1.4;
+}
+
+/* Jarak antar kelompok input pada form registrasi */
+.register-form .form-group {
+    margin-bottom: 14px;
+}
+
+/* Teks keterangan kecil di bawah input */
+.form-hint {
+    display: block;
+    font-size: 12px;
+    color: #777777;
+    margin-top: 4px;
+}
+
+/* Baris dua kolom untuk Password dan Konfirmasi Password di desktop */
+.form-row {
+    display: flex;
+    gap: 12px;
+}
+
+.form-row .form-group {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Kotak informasi berwarna cokelat muda sebelum tombol daftar */
+.register-info {
+    background-color: #f5ebe0;
+    border: 1px solid #d4b89c;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-top: 4px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #4a3525;
+    line-height: 1.5;
+}
+
+/* Tombol Daftar Akun berwarna cokelat tua memenuhi lebar card */
+.register-button {
+    width: 100%;
+    padding: 11px;
+    background-color: #6b4c35;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.register-button:hover {
+    background-color: #563c29;
+}
+
+/* Teks navigasi ke halaman login di bagian bawah card */
+.register-footer {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #555555;
+}
+
+/* ===== Pesan Notifikasi & Validasi Form ===== */
+
+.alert {
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+}
+
+.alert-success {
+    background-color: #ebf7ed;
+    border: 1px solid #a3d9a5;
+    color: #1f5c24;
+}
+
+.alert-error {
+    background-color: #fdecea;
+    border: 1px solid #f5b7b1;
+    color: #8b2019;
+}
+
+.form-error {
+    display: block;
+    font-size: 12px;
+    color: #b3261e;
+    margin-top: 4px;
+}
+
+/* ===== Halaman Dashboard Terproteksi ===== */
+
+.dashboard-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 20px;
+}
+
+.dashboard-card {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px 28px;
+    border-radius: 10px;
+    border: 1px solid #ececec;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.dashboard-badge {
+    display: inline-block;
+    background-color: #f5ebe0;
+    color: #5a3d28;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+}
+
+.dashboard-info {
+    background-color: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 18px 0;
+    text-align: left;
+    font-size: 14px;
+    color: #333333;
+    line-height: 1.7;
+}
+
+.logout-button {
+    width: 100%;
+    padding: 11px;
+    background-color: #6b4c35;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background-color: #563c29;
+}
+
+/* ===== Layout Bersama (Navbar, Sidebar, Konten, Footer) ===== */
+
+.app-navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #5a3d28;
+    text-decoration: none;
+}
+
+.navbar-logo {
+    height: 28px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.navbar-user {
+    font-size: 13px;
+    color: #444444;
+}
+
+.navbar-logout-form {
+    margin: 0;
+}
+
+.btn-logout-nav {
+    padding: 6px 14px;
+    background-color: #6b4c35;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-logout-nav:hover {
+    background-color: #563c29;
+}
+
+.app-layout {
+    display: flex;
+    min-height: calc(100vh - 108px);
+}
+
+.app-sidebar {
+    width: 220px;
+    background-color: #ffffff;
+    border-right: 1px solid #e5e5e5;
+    padding: 20px 14px;
+    flex-shrink: 0;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sidebar-link {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #333333;
+    text-decoration: none;
+}
+
+.sidebar-link:hover {
+    background-color: #f5ebe0;
+    color: #4a3525;
+}
+
+.sidebar-link.active {
+    background-color: #6b4c35;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.sidebar-link.disabled {
+    color: #999999;
+    cursor: default;
+}
+
+.sidebar-link.disabled:hover {
+    background-color: transparent;
+    color: #999999;
+}
+
+.app-main {
+    flex: 1;
+    padding: 24px;
+    min-width: 0;
+}
+
+.app-main-user {
+    min-height: calc(100vh - 108px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-dashboard-card {
+    margin: 0 auto;
+}
+
+.user-placeholder-note {
+    font-size: 13px;
+    color: #666666;
+    line-height: 1.5;
+}
+
+.app-footer {
+    text-align: center;
+    padding: 14px 20px;
+    font-size: 12px;
+    color: #777777;
+    background-color: #ffffff;
+    border-top: 1px solid #e5e5e5;
+}
+
+/* ===== Komponen Admin (Header, Statistik, Filter, Tabel, Tombol) ===== */
+
+.page-header {
+    margin-bottom: 18px;
+}
+
+.page-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: #222222;
+    margin-bottom: 4px;
+}
+
+.page-subtitle {
+    font-size: 13px;
+    color: #666666;
+}
+
+.section-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #222222;
+    margin-bottom: 8px;
+}
+
+.content-card {
+    background-color: #ffffff;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.stat-label {
+    display: block;
+    font-size: 13px;
+    color: #666666;
+    margin-bottom: 6px;
+}
+
+.stat-value {
+    font-size: 26px;
+    color: #5a3d28;
+}
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: center;
+}
+
+.filter-input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-select {
+    width: auto;
+    min-width: 150px;
+}
+
+.btn-primary {
+    display: inline-block;
+    padding: 9px 16px;
+    background-color: #6b4c35;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #563c29;
+}
+
+.btn-secondary {
+    display: inline-block;
+    padding: 9px 16px;
+    background-color: #eeeeee;
+    color: #333333;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #dddddd;
+}
+
+.btn-danger {
+    padding: 6px 12px;
+    background-color: #b3261e;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background-color: #8b2019;
+}
+
+.table-wrapper {
+    background-color: #ffffff;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    overflow-x: auto;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #eeeeee;
+    white-space: nowrap;
+}
+
+.data-table th {
+    background-color: #f8f5f2;
+    color: #4a3525;
+    font-weight: bold;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-empty {
+    text-align: center;
+    color: #777777;
+    padding: 24px 14px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-admin {
+    background-color: #f5ebe0;
+    color: #5a3d28;
+}
+
+.badge-pelanggan {
+    background-color: #e8f1fb;
+    color: #1f4e79;
+}
+
+.badge-aktif {
+    background-color: #ebf7ed;
+    color: #1f5c24;
+}
+
+.badge-nonaktif {
+    background-color: #fdecea;
+    color: #8b2019;
+}
+
+.text-muted {
+    font-size: 12px;
+    color: #888888;
+}
+
+/* Penyesuaian layout tablet dan mobile */
+@media (max-width: 768px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .app-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e5e5e5;
+        padding: 10px 14px;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .app-navbar {
+        flex-wrap: wrap;
+    }
+}
+
+/* Penyesuaian tampilan untuk layar mobile */
+@media (max-width: 480px) {
+    .login-card,
+    .register-card {
+        padding: 24px 20px;
+    }
+
+    .login-title,
+    .register-title {
+        font-size: 20px;
+    }
+
+    /* Susun input Password dan Konfirmasi Password secara vertikal di mobile */
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}
