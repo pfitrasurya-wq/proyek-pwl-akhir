@@ -43,6 +43,16 @@ $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     $routes->get('users', 'AdminController::users');
     $routes->post('users/delete/(:num)', 'AdminController::deleteUser/$1');
 
+$routes->group('', ['filter' => 'auth'], static function ($routes) {
+    $routes->get('reservasi/(:num)/bayar', 'PembayaranController::show/$1');
+    $routes->post('reservasi/(:num)/bayar/simulasi', 'PembayaranController::simulate/$1');
+    $routes->get('reservasi/(:num)/kwitansi', 'PembayaranController::receipt/$1');
+});
+
+$routes->group('admin', ['filter' => 'admin'], static function ($routes) {
+    $routes->post('reservations/(:num)/lunasi', 'PembayaranController::settle/$1');
+});
+    
     // Slot integrasi modul tim lain:
     // $routes->get('rooms', 'AdminController::rooms');
     // $routes->get('reservations', 'AdminController::reservations');
