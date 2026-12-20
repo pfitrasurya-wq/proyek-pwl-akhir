@@ -13,8 +13,6 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call('UserSeeder');
-
-        // Tambahkan pemanggilan seeder modul lain di sini saat sudah tersedia:
-        // $this->call('RoomSeeder');
+        $this->call('RoomSeeder');
     }
 }
