@@ -6,18 +6,14 @@
     <title><?= esc($title ?? 'Admin - Kolektif Space') ?></title>
     <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
 </head>
-<body>
-    <?= $this->include('partials/navbar') ?>
-
-    <div class="app-layout">
+<body class="admin-body">
+    <div class="app-layout admin-layout">
         <?= $this->include('partials/sidebar') ?>
 
-        <main class="app-main">
+        <main class="app-main admin-main">
             <?= $this->include('partials/flash-message') ?>
             <?= $this->renderSection('content') ?>
         </main>
     </div>
-
-    <?= $this->include('partials/footer') ?>
 </body>
 </html>
