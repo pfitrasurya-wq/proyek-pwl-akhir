@@ -67,7 +67,9 @@ class PembayaranController extends BaseController
 
         $now           = date('Y-m-d H:i:s');
         $kodeTransaksi = substr('CLP' . date('ymdHis') . $reservationId, 0, 25);
-        $jenis         = ($opsiBayar === 'dp' && $jumlahDibayar <= 0) ? 'dp' : 'pelunasan';
+        $jenis         = $opsiBayar === 'lunas'
+            ? 'lunas'
+            : (($jumlahDibayar <= 0) ? 'dp' : 'pelunasan');
 
         $this->payments->insert([
             'kode_transaksi' => $kodeTransaksi,
@@ -93,10 +95,6 @@ class PembayaranController extends BaseController
             'dp_nominal'   => $dpNominal,
             'status_bayar' => $statusBayar,
         ];
-        if ($newRemaining <= 0) {
-            $updateData['status'] = 'selesai';
-        }
-
         $this->reservations->update($reservationId, $updateData);
         $db->transComplete();
 
