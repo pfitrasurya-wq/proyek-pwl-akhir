@@ -2532,6 +2532,692 @@ body {
     background-color: #f1f1f1;
 }
 
+/* ===== Halaman Riwayat Reservasi & Modal Ajukan Pembatalan ===== */
+
+body.modal-open {
+    overflow: hidden;
+}
+
+.app-main-user > .alert {
+    width: 100%;
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.reservation-history-page {
+    padding: 6px 0 24px;
+    color: #2f261e;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.history-title {
+    font-size: 26px;
+    font-weight: bold;
+    color: #231c15;
+    margin-bottom: 4px;
+}
+
+.history-subtitle {
+    font-size: 13px;
+    color: #6f6254;
+}
+
+.history-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background-color: #6b4d35;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.history-cta-btn:hover {
+    background-color: #563c28;
+}
+
+.history-info-banner {
+    background-color: #f5ebdd;
+    border: 1px solid #d5bfa2;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #463526;
+    line-height: 1.5;
+}
+
+.history-info-banner strong {
+    margin-right: 8px;
+    color: #2f2217;
+}
+
+.history-table-card {
+    background-color: #fdfbf8;
+    border: 1px solid #ddd2c4;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.history-table-wrap {
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.history-table thead tr {
+    background-color: #efe5d8;
+    border-bottom: 1px solid #d9ccbc;
+}
+
+.history-table th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #2f241a;
+    white-space: nowrap;
+}
+
+.history-table td {
+    padding: 14px;
+    vertical-align: top;
+    border-bottom: 1px solid #e9e0d4;
+    color: #3a2f25;
+}
+
+.history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.history-row.is-selected {
+    background-color: #f8f2ea;
+}
+
+.history-code {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    font-size: 12.5px;
+    color: #261e17;
+    max-width: 130px;
+    word-break: break-word;
+}
+
+.history-room-name {
+    display: block;
+    font-weight: 600;
+    color: #2b221a;
+    margin-bottom: 2px;
+}
+
+.history-schedule span {
+    display: block;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12.5px;
+    color: #2f251c;
+}
+
+.history-total {
+    display: block;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    color: #231c15;
+    margin-bottom: 2px;
+}
+
+.history-subtext {
+    display: block;
+    font-size: 12px;
+    color: #77695b;
+    line-height: 1.35;
+}
+
+.history-badge,
+.history-pay-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.history-pay-badge {
+    border-radius: 8px;
+    padding: 4px 10px;
+}
+
+.badge-status-dibooking {
+    background-color: #edf7ee;
+    border-color: #74a97a;
+    color: #2b6b35;
+}
+
+.badge-status-selesai {
+    background-color: #f3ede6;
+    border-color: #b49b84;
+    color: #6b523c;
+}
+
+.badge-status-dibatalkan {
+    background-color: #fdf1ef;
+    border-color: #d9948b;
+    color: #9e3a30;
+}
+
+.badge-pay-dp {
+    background-color: #fcf6e3;
+    border-color: #d1a74e;
+    color: #8f6814;
+}
+
+.badge-pay-lunas {
+    background-color: #edf7ee;
+    border-color: #74a97a;
+    color: #2b6b35;
+}
+
+.badge-pay-menunggu {
+    background-color: #f4f1ec;
+    border-color: #c8beb2;
+    color: #675d51;
+}
+
+.history-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.btn-history-detail {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #c9beb1;
+    background-color: #ffffff;
+    color: #342920;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-history-detail:hover,
+.btn-history-detail.is-active {
+    background-color: #efe5d8;
+    border-color: #9e8872;
+}
+
+.btn-history-cancel {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid #d79189;
+    background-color: #fcf1ef;
+    color: #a03a30;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.btn-history-cancel:hover {
+    background-color: #f8e2de;
+}
+
+.badge-cancel-pending {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #e0c078;
+    background-color: #fcf5e0;
+    color: #8c6414;
+    font-size: 11.5px;
+    font-weight: bold;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.history-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: #6f6254;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.history-detail-card {
+    background-color: #f5ede2;
+    border: 1px solid #d9cbb8;
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+
+.history-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.history-detail-header h2 {
+    font-size: 15.5px;
+    font-weight: bold;
+    color: #241c15;
+}
+
+.history-detail-created {
+    font-size: 12px;
+    color: #6e6051;
+}
+
+.history-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.1fr;
+    gap: 14px;
+    align-items: start;
+    font-size: 13px;
+    color: #362b22;
+}
+
+.history-detail-col p {
+    line-height: 1.6;
+}
+
+.history-detail-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Modal Ajukan Pembatalan */
+.cancel-modal-backdrop[hidden] {
+    display: none;
+}
+
+.cancel-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(38, 29, 21, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.cancel-modal-card {
+    width: 100%;
+    max-width: 520px;
+    background-color: #ffffff;
+    border: 1px solid #e6ddd2;
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: 0 18px 40px rgba(34, 24, 15, 0.18);
+}
+
+.cancel-modal-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #231c15;
+    margin-bottom: 6px;
+}
+
+.cancel-modal-subtitle {
+    font-size: 13px;
+    color: #6e6154;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.cancel-modal-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    background-color: #fbf5ec;
+    border: 1px solid #eadcc9;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+}
+
+.cancel-modal-summary strong {
+    display: block;
+    font-size: 14px;
+    color: #231c15;
+    margin-bottom: 4px;
+}
+
+.cancel-modal-summary span {
+    font-size: 12.5px;
+    color: #6e6154;
+}
+
+.cancel-modal-code {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #4f4033;
+    white-space: nowrap;
+}
+
+.cancel-reason-group {
+    border: none;
+    margin: 0 0 20px;
+    padding: 0;
+}
+
+.cancel-reason-legend {
+    font-size: 13px;
+    font-weight: bold;
+    color: #2d241c;
+    margin-bottom: 10px;
+}
+
+.cancel-reason-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #ddd3c7;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #31271e;
+    cursor: pointer;
+    background-color: #ffffff;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cancel-reason-option:hover {
+    border-color: #b49a80;
+    background-color: #fcf9f5;
+}
+
+.cancel-reason-option input[type="radio"] {
+    accent-color: #6b4d35;
+}
+
+.cancel-reason-other-wrap {
+    margin-top: 8px;
+}
+
+.cancel-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-modal-back {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid #d4cabf;
+    background-color: #ffffff;
+    color: #362c23;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-modal-back:hover {
+    background-color: #f6f1ea;
+}
+
+.btn-modal-submit {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background-color: #6b4d35;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-modal-submit:hover {
+    background-color: #563c28;
+}
+
+@media (max-width: 900px) {
+    .history-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 640px) {
+    .cancel-modal-card {
+        padding: 20px;
+    }
+
+    .cancel-modal-summary {
+        flex-direction: column;
+    }
+
+    .history-title {
+        font-size: 22px;
+    }
+}
+
+/* ===== Sinkronisasi Pembatalan User & Admin ===== */
+
+.admin-pending-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    border: 1px solid #d9b56c;
+    border-radius: 9px;
+    background: #fcf5e0;
+    color: #6f4f10;
+    font-size: 13px;
+}
+
+.admin-pending-banner-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    background: #795333;
+    color: #fffaf4;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-pending-banner-link:hover {
+    background: #5f4026;
+}
+
+.reservation-heading-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.reservation-pending-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border: 1px solid #d8b25b;
+    border-radius: 999px;
+    background: #fcf5e0;
+    color: #8a5b15;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.reservation-pending-pill:hover {
+    background: #f8ebc6;
+}
+
+.reservation-row-pending {
+    background: #fffaf0 !important;
+}
+
+.badge-admin-pending-cancel {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 3px 8px;
+    border: 1px solid #d8b25b;
+    border-radius: 999px;
+    background: #fcf5e0;
+    color: #8a5b15;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.room-action-review {
+    border-color: #d8b25b;
+    background: #fcf5e0;
+    color: #7c5210;
+}
+
+.room-action-review:hover {
+    background: #f7e9c0;
+}
+
+.admin-cancel-panel {
+    margin-top: 16px;
+}
+
+.admin-cancel-request-box {
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    border: 1px solid #d8b25b;
+    border-radius: 9px;
+    background: #fcf5e0;
+    color: #5b400b;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.admin-cancel-request-box strong {
+    color: #463108;
+}
+
+.admin-cancel-request-box > strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.admin-cancel-forms {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.admin-cancel-forms.has-reject {
+    grid-template-columns: 1.45fr 1fr;
+}
+
+.admin-cancel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    border: 1px solid #e1cfb5;
+    border-radius: 9px;
+    background: #fffdf9;
+}
+
+.admin-cancel-card-reject {
+    background: #faf6f0;
+}
+
+.admin-cancel-card h3 {
+    font-size: 13.5px;
+    color: #352a22;
+}
+
+.admin-cancel-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #4a392c;
+}
+
+.admin-cancel-field span {
+    font-weight: 700;
+}
+
+.admin-cancel-field small {
+    font-size: 11px;
+    color: #776454;
+}
+
+.admin-cancel-card button {
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+.admin-cancel-summary {
+    padding: 14px 16px;
+    border: 1px solid #e5b8b1;
+    border-radius: 9px;
+    background: #fdf2f0;
+    color: #6b261f;
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.badge-cancel-rejected {
+    display: inline-block;
+    padding: 4px 8px;
+    border: 1px solid #d4b99d;
+    border-radius: 7px;
+    background: #f6efe7;
+    color: #6f5236;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+@media (max-width: 800px) {
+    .admin-cancel-forms.has-reject {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ===== Kebijakan Reservasi ===== */
 
 .policy-page {

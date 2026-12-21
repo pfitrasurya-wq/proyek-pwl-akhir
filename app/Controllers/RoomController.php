@@ -60,137 +60,255 @@ class RoomController extends BaseController
 
     public function availability()
     {
-        $roomModel = new RoomModel();
-        $roomId = (int) ($this->request->getGet('room_id') ?: 0);
-        $room = $roomId > 0
-            ? $roomModel->where('status', 'aktif')->find($roomId)
-            : null;
+        $roomModel       = new RoomModel();
+        $rooms           = $roomModel->where('status', 'aktif')->orderBy('id', 'ASC')->findAll();
+        $requestedRoomId = (int) ($this->request->getGet('room_id') ?: 0);
 
-        if ($roomId > 0 && $room === null) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        if ($requestedRoomId > 0) {
+            $room = $roomModel->where('status', 'aktif')->find($requestedRoomId);
+            if ($room === null) {
+                throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+            }
+            $roomId = $requestedRoomId;
+        } else {
+            $room   = $rooms[0] ?? null;
+            $roomId = $room !== null ? (int) $room['id'] : 0;
         }
 
-        $rooms = $roomModel->where('status', 'aktif')->orderBy('id', 'ASC')->findAll();
+        $tanggal = (string) ($this->request->getGet('tanggal') ?: date('Y-m-d'));
 
         return view('user/rooms/availability', [
-            'title' => 'Cek Ketersediaan Ruangan',
-            'rooms' => $rooms,
+            'title'        => 'Cek Ketersediaan Ruangan',
+            'rooms'        => $rooms,
             'selectedRoom' => $room,
-            'roomId' => $roomId,
-            'tanggal' => (string) ($this->request->getGet('tanggal') ?: date('Y-m-d')),
-            'jamMulai' => (string) ($this->request->getGet('jam_mulai') ?: '12:00'),
-            'jamSelesai' => (string) ($this->request->getGet('jam_selesai') ?: '14:00'),
+            'roomId'       => $roomId,
+            'tanggal'      => $tanggal,
+            'jamMulai'     => (string) ($this->request->getGet('jam_mulai') ?: '12:00'),
+            'jamSelesai'   => (string) ($this->request->getGet('jam_selesai') ?: '14:00'),
             'availability' => null,
-            'slots' => $this->getAvailabilitySlots($room, (string) ($this->request->getGet('tanggal') ?: date('Y-m-d'))),
+            'slots'        => $this->getAvailabilitySlots($room, $tanggal),
+        ]);
+    }
+
+    /**
+     * Endpoint AJAX/JSON untuk mengambil daftar slot yang benar-benar terbooking
+     * berdasarkan room_id dan tanggal. Mengembalikan [] jika tidak ada reservasi aktif.
+     */
+    public function slots()
+    {
+        $roomId  = (int) ($this->request->getGet('room_id') ?: 0);
+        $tanggal = trim((string) ($this->request->getGet('tanggal') ?: date('Y-m-d')));
+
+        $roomModel = new RoomModel();
+        $room      = $roomId > 0 ? $roomModel->where('status', 'aktif')->find($roomId) : null;
+
+        if ($room === null) {
+            return $this->response->setStatusCode(404)->setJSON([
+                'success' => false,
+                'message' => 'Ruangan tidak ditemukan atau tidak aktif.',
+                'slots'   => [],
+            ]);
+        }
+
+        if (! $this->isValidDate($tanggal)) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'message' => 'Format tanggal tidak valid.',
+                'slots'   => [],
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'success' => true,
+            'room'    => [
+                'id'            => (int) $room['id'],
+                'nama_ruangan'  => (string) $room['nama_ruangan'],
+                'jenis'         => (string) $room['jenis'],
+                'harga_per_jam' => (float) $room['harga_per_jam'],
+            ],
+            'tanggal' => $tanggal,
+            'slots'   => $this->getAvailabilitySlots($room, $tanggal),
         ]);
     }
 
     public function checkAvailability()
     {
+        $isJsonRequest = $this->wantsJson();
+
         $rules = [
-            'room_id' => 'required',
-            'tanggal' => 'required',
-            'jam_mulai' => 'required',
+            'room_id'     => 'required',
+            'tanggal'     => 'required',
+            'jam_mulai'   => 'required',
             'jam_selesai' => 'required',
         ];
         $messages = [
-            'room_id' => ['required' => 'Pilih ruangan terlebih dahulu.'],
-            'tanggal' => ['required' => 'Tanggal wajib diisi.'],
-            'jam_mulai' => ['required' => 'Jam mulai wajib diisi.'],
+            'room_id'     => ['required' => 'Pilih ruangan terlebih dahulu.'],
+            'tanggal'     => ['required' => 'Tanggal wajib diisi.'],
+            'jam_mulai'   => ['required' => 'Jam mulai wajib diisi.'],
             'jam_selesai' => ['required' => 'Jam selesai wajib diisi.'],
         ];
 
         if (! $this->validate($rules, $messages)) {
+            if ($isJsonRequest) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'success'    => false,
+                    'errors'     => $this->validator->getErrors(),
+                    'slots'      => [],
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $roomId = (int) $this->request->getPost('room_id');
-        $tanggal = (string) $this->request->getPost('tanggal');
-        $jamMulai = (string) $this->request->getPost('jam_mulai');
-        $jamSelesai = (string) $this->request->getPost('jam_selesai');
+        $roomId     = (int) $this->request->getPost('room_id');
+        $tanggal    = trim((string) $this->request->getPost('tanggal'));
+        $jamMulai   = substr(trim((string) $this->request->getPost('jam_mulai')), 0, 5);
+        $jamSelesai = substr(trim((string) $this->request->getPost('jam_selesai')), 0, 5);
 
         $roomModel = new RoomModel();
-        $room = $roomModel->where('status', 'aktif')->find($roomId);
+        $room      = $roomModel->where('status', 'aktif')->find($roomId);
         if ($room === null) {
+            if ($isJsonRequest) {
+                return $this->response->setStatusCode(404)->setJSON([
+                    'success'    => false,
+                    'errors'     => ['room_id' => 'Ruangan tidak ditemukan atau tidak aktif.'],
+                    'slots'      => [],
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
         $errors = [];
-        if ($tanggal < date('Y-m-d')) {
+        if (! $this->isValidDate($tanggal)) {
+            $errors['tanggal'] = 'Format tanggal tidak valid.';
+        } elseif ($tanggal < date('Y-m-d')) {
             $errors['tanggal'] = 'Tanggal tidak boleh di masa lalu.';
         }
+
         if ($jamMulai < '09:00' || $jamSelesai > '23:00' || $jamSelesai <= $jamMulai) {
             $errors['jam_selesai'] = 'Jam selesai harus setelah jam mulai dan berada pada 09.00–23.00.';
         }
 
+        $slots        = $this->isValidDate($tanggal) ? $this->getAvailabilitySlots($room, $tanggal) : [];
         $availability = null;
+
         if ($errors === []) {
             $reservationModel = new ReservationModel();
-            $conflict = $reservationModel
+            $conflict         = $reservationModel
                 ->where('room_id', $roomId)
                 ->where('tanggal', $tanggal)
                 ->whereIn('status', ['terbooking', 'selesai'])
                 ->groupStart()
-                    ->where('jam_mulai <', $jamSelesai)
-                    ->where('jam_selesai >', $jamMulai)
+                    ->where('jam_mulai <', $jamSelesai . ':00')
+                    ->where('jam_selesai >', $jamMulai . ':00')
                 ->groupEnd()
                 ->first();
 
-            $duration = (strtotime('1970-01-01 ' . $jamSelesai) - strtotime('1970-01-01 ' . $jamMulai)) / 3600;
+            $duration     = (strtotime('1970-01-01 ' . $jamSelesai) - strtotime('1970-01-01 ' . $jamMulai)) / 3600;
             $availability = [
                 'available' => $conflict === null,
-                'duration' => $duration,
-                'total' => $duration * (float) $room['harga_per_jam'],
+                'duration'  => $duration,
+                'total'     => $duration * (float) $room['harga_per_jam'],
             ];
+        }
+
+        if ($isJsonRequest) {
+            if ($errors !== []) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'success'    => false,
+                    'errors'     => $errors,
+                    'room'       => [
+                        'id'            => (int) $room['id'],
+                        'nama_ruangan'  => (string) $room['nama_ruangan'],
+                        'jenis'         => (string) $room['jenis'],
+                        'harga_per_jam' => (float) $room['harga_per_jam'],
+                    ],
+                    'tanggal'    => $tanggal,
+                    'slots'      => $slots,
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
+            return $this->response->setJSON([
+                'success'     => true,
+                'available'   => $availability['available'],
+                'duration'    => $availability['duration'],
+                'total'       => $availability['total'],
+                'room'        => [
+                    'id'            => (int) $room['id'],
+                    'nama_ruangan'  => (string) $room['nama_ruangan'],
+                    'jenis'         => (string) $room['jenis'],
+                    'harga_per_jam' => (float) $room['harga_per_jam'],
+                ],
+                'tanggal'     => $tanggal,
+                'jam_mulai'   => $jamMulai,
+                'jam_selesai' => $jamSelesai,
+                'slots'       => $slots,
+                'message'     => $availability['available']
+                    ? 'Ruangan Tersedia!'
+                    : 'Ruangan sudah dipesan pada jam tersebut.',
+                'reserve_url' => base_url('reservations/create?' . http_build_query([
+                    'room_id'     => $roomId,
+                    'tanggal'     => $tanggal,
+                    'jam_mulai'   => $jamMulai,
+                    'jam_selesai' => $jamSelesai,
+                ])),
+                'csrf_token'  => csrf_token(),
+                'csrf_hash'   => csrf_hash(),
+            ]);
         }
 
         $rooms = $roomModel->where('status', 'aktif')->orderBy('id', 'ASC')->findAll();
 
         return view('user/rooms/availability', [
-            'title' => 'Cek Ketersediaan Ruangan',
-            'rooms' => $rooms,
+            'title'        => 'Cek Ketersediaan Ruangan',
+            'rooms'        => $rooms,
             'selectedRoom' => $room,
-            'roomId' => $roomId,
-            'tanggal' => $tanggal,
-            'jamMulai' => $jamMulai,
-            'jamSelesai' => $jamSelesai,
+            'roomId'       => $roomId,
+            'tanggal'      => $tanggal,
+            'jamMulai'     => $jamMulai,
+            'jamSelesai'   => $jamSelesai,
             'availability' => $availability,
-            'slots' => $this->getAvailabilitySlots($room, $tanggal),
-            'errors' => $errors,
+            'slots'        => $slots,
+            'errors'       => $errors,
         ]);
     }
 
+    /**
+     * Mengambil hanya slot yang benar-benar terbooking (status Terbooking / Selesai)
+     * untuk ruangan dan tanggal yang dipilih.
+     *
+     * @return list<array<string, mixed>>
+     */
     private function getAvailabilitySlots(?array $room, string $tanggal): array
     {
-        $reservationModel = new ReservationModel();
-        $reservations = $reservationModel
-            ->where('room_id', $room['id'] ?? 0)
-            ->where('tanggal', $tanggal)
-            ->whereIn('status', ['terbooking', 'selesai'])
-            ->orderBy('jam_mulai', 'ASC')
-            ->findAll();
-
-        $slots = [];
-        for ($hour = 9; $hour < 23; $hour++) {
-            $start = sprintf('%02d:00', $hour);
-            $end = sprintf('%02d:00', $hour + 1);
-            $occupied = false;
-
-            foreach ($reservations as $reservation) {
-                if ($start < substr((string) $reservation['jam_selesai'], 0, 5)
-                    && $end > substr((string) $reservation['jam_mulai'], 0, 5)) {
-                    $occupied = true;
-                    break;
-                }
-            }
-
-            $slots[] = [
-                'jam' => $start . '-' . $end,
-                'status' => $occupied ? 'Terpakai' : 'Dibooking',
-                'occupied' => $occupied,
-            ];
+        if ($room === null || ! $this->isValidDate($tanggal)) {
+            return [];
         }
 
-        return $slots;
+        return (new ReservationModel())->getBookedSlotsByRoomAndDate((int) $room['id'], $tanggal);
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return false;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $date));
+
+        return checkdate($month, $day, $year);
+    }
+
+    private function wantsJson(): bool
+    {
+        return $this->request->isAJAX()
+            || str_contains(strtolower($this->request->getHeaderLine('Accept')), 'application/json');
     }
 }

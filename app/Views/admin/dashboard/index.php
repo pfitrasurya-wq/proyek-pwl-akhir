@@ -6,8 +6,17 @@
             <h1 class="page-title">Dashboard Admin</h1>
             <p class="page-subtitle">Ringkasan operasional Kolektif Collaboraction Space &middot; Tanggal Hari Ini: <strong><?= esc($dateText) ?></strong></p>
         </div>
-        <a href="#reservasi-hari-ini" class="dashboard-action">Kelola Semua Reservasi <span aria-hidden="true">→</span></a>
+        <a href="<?= base_url('admin/reservations') ?>" class="dashboard-action">Kelola Semua Reservasi <span aria-hidden="true">→</span></a>
     </div>
+
+    <?php if (($pendingCancelCount ?? 0) > 0): ?>
+        <div class="admin-pending-banner" role="alert">
+            <span>
+                Ada <strong><?= esc($pendingCancelCount) ?></strong> pengajuan pembatalan reservasi yang menunggu tinjauan admin.
+            </span>
+            <a href="<?= base_url('admin/reservations?pengajuan=batal') ?>" class="admin-pending-banner-link">Tinjau Pengajuan <span aria-hidden="true">→</span></a>
+        </div>
+    <?php endif; ?>
 
     <section class="dashboard-stats" aria-label="Ringkasan statistik">
         <article class="dashboard-stat-card">
@@ -36,7 +45,7 @@
         <section class="dashboard-panel" id="reservasi-belum-lunas">
             <div class="dashboard-panel-header">
                 <h2>Reservasi Belum Lunas</h2>
-                <a href="#reservasi-belum-lunas" class="dashboard-panel-link">Lihat Semua</a>
+                <a href="<?= base_url('admin/reservations?status_bayar=dp_dibayar') ?>" class="dashboard-panel-link">Lihat Semua</a>
             </div>
             <div class="dashboard-table-wrap">
                 <table class="dashboard-table">

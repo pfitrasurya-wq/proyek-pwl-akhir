@@ -14,7 +14,7 @@
                 <a class="navbar-link <?= uri_string() === 'rooms' || str_starts_with(uri_string(), 'rooms/') ? 'active' : '' ?>" href="<?= base_url('rooms') ?>">Daftar Ruangan</a>
                 <a class="navbar-link <?= uri_string() === 'availability' || uri_string() === 'availability/check' ? 'active' : '' ?>" href="<?= base_url('availability') ?>">Cek Ketersediaan</a>
                 <a class="navbar-link <?= uri_string() === 'reservations/create' || uri_string() === 'reservations/policy' ? 'active' : '' ?>" href="<?= base_url('reservations/create') ?>">Buat Reservasi</a>
-                <a class="navbar-link" href="<?= base_url('reservations') ?>">Riwayat Reservasi</a>
+                <a class="navbar-link <?= uri_string() === 'reservations' ? 'active' : '' ?>" href="<?= base_url('reservations') ?>">Riwayat Reservasi</a>
             </nav>
         <?php endif; ?>
         <span class="navbar-user">

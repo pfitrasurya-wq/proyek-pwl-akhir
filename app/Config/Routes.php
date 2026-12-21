@@ -27,11 +27,14 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('rooms', 'RoomController::index');
     $routes->get('rooms/(:num)', 'RoomController::detail/$1');
     $routes->get('availability', 'RoomController::availability');
+    $routes->get('availability/slots', 'RoomController::slots');
     $routes->post('availability/check', 'RoomController::checkAvailability');
     $routes->get('reservations', 'ReservationController::index');
     $routes->get('reservations/create', 'ReservationController::create');
     $routes->get('reservations/policy', 'ReservationController::policy');
+    $routes->get('reservations/(:num)', 'ReservationController::detail/$1');
     $routes->post('reservations', 'ReservationController::store');
+    $routes->post('reservations/(:num)/cancel', 'ReservationController::requestCancellation/$1');
     $routes->get('reservasi/(:num)/bayar', 'PembayaranController::show/$1');
     $routes->post('reservasi/(:num)/bayar/simulasi', 'PembayaranController::simulate/$1');
     $routes->get('reservasi/(:num)/kwitansi', 'PembayaranController::receipt/$1');
@@ -58,6 +61,8 @@ $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     // Kelola reservasi dan pembayaran
     $routes->get('reservations', 'AdminController::reservations');
     $routes->get('reservations/(:num)', 'AdminController::reservationDetail/$1');
+    $routes->post('reservations/(:num)/cancel/approve', 'AdminController::approveCancellation/$1');
+    $routes->post('reservations/(:num)/cancel/reject', 'AdminController::rejectCancellation/$1');
     $routes->post('reservations/(:num)/delete', 'AdminController::deleteReservation/$1');
 
     // Kelola data pengguna (lihat, cari/filter, dan hapus)

@@ -11,18 +11,187 @@ class ReservationController extends BaseController
 {
     public function index()
     {
+        $userId           = (int) session()->get('user_id');
         $reservationModel = new ReservationModel();
-        $reservations = $reservationModel
-            ->select('reservations.*, rooms.nama_ruangan')
-            ->join('rooms', 'rooms.id = reservations.room_id')
-            ->where('reservations.user_id', session()->get('user_id'))
-            ->orderBy('reservations.created_at', 'DESC')
-            ->findAll();
+        $rows             = $reservationModel->getUserReservationsWithRoom($userId);
+
+        $reservations = array_map(
+            static fn (array $row): array => $reservationModel->formatReservationForDisplay($row),
+            $rows
+        );
+
+        $selectedId          = (int) $this->request->getGet('selected');
+        $selectedReservation = null;
+        if ($selectedId > 0) {
+            foreach ($reservations as $item) {
+                if ($item['id'] === $selectedId) {
+                    $selectedReservation = $item;
+                    break;
+                }
+            }
+        }
+        $selectedReservation = $selectedReservation ?? ($reservations[0] ?? null);
 
         return view('user/reservations/index', [
-            'title' => 'Riwayat Reservasi',
-            'reservations' => $reservations,
+            'title'               => 'Riwayat Reservasi',
+            'reservations'        => $reservations,
+            'selectedReservation' => $selectedReservation,
+            'userName'            => (string) session()->get('nama'),
         ]);
+    }
+
+    public function detail(int $id)
+    {
+        $userId           = (int) session()->get('user_id');
+        $reservationModel = new ReservationModel();
+        $reservation      = $reservationModel->findUserReservationWithRoom($id, $userId);
+        $isJson           = $this->wantsJson();
+
+        if ($reservation === null) {
+            if ($isJson) {
+                return $this->response->setStatusCode(404)->setJSON([
+                    'success' => false,
+                    'message' => 'Data reservasi tidak ditemukan.',
+                ]);
+            }
+
+            return redirect()->to('/reservations')
+                ->with('error', 'Data reservasi tidak ditemukan.');
+        }
+
+        $formatted = $reservationModel->formatReservationForDisplay($reservation);
+
+        if ($isJson) {
+            return $this->response->setJSON([
+                'success'     => true,
+                'reservation' => $formatted,
+            ]);
+        }
+
+        return redirect()->to('/reservations?selected=' . $id);
+    }
+
+    public function requestCancellation(int $id)
+    {
+        $userId           = (int) session()->get('user_id');
+        $reservationModel = new ReservationModel();
+        $reservation      = $reservationModel->findUserReservationWithRoom($id, $userId);
+        $isJson           = $this->wantsJson();
+
+        if ($reservation === null) {
+            if ($isJson) {
+                return $this->response->setStatusCode(404)->setJSON([
+                    'success'    => false,
+                    'message'    => 'Data reservasi tidak ditemukan.',
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
+            return redirect()->to('/reservations')
+                ->with('error', 'Data reservasi tidak ditemukan.');
+        }
+
+        if (($reservation['status'] ?? '') !== 'terbooking') {
+            $message = 'Hanya reservasi aktif berstatus Dibooking yang dapat diajukan pembatalan.';
+            if ($isJson) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'success'    => false,
+                    'message'    => $message,
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', $message);
+        }
+
+        if ($reservationModel->isCancellationPending($reservation)) {
+            $message = 'Pengajuan pembatalan untuk reservasi ini sudah dikirim dan sedang ditinjau oleh admin.';
+            if ($isJson) {
+                return $this->response->setStatusCode(409)->setJSON([
+                    'success'    => false,
+                    'message'    => $message,
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', $message);
+        }
+
+        $allowedChoices = ['', 'Perubahan jadwal', 'Kegiatan dibatalkan', 'Alasan lain'];
+        $choice         = trim((string) $this->request->getPost('cancellation_reason_choice'));
+
+        if (! in_array($choice, $allowedChoices, true)) {
+            $message = 'Pilihan alasan pembatalan tidak valid.';
+            if ($isJson) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'success'    => false,
+                    'message'    => $message,
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', $message);
+        }
+
+        $reason = null;
+        if ($choice === 'Alasan lain') {
+            $other = trim((string) $this->request->getPost('cancellation_reason_other'));
+            if (mb_strlen($other) > 255) {
+                $message = 'Alasan pembatalan maksimal 255 karakter.';
+                if ($isJson) {
+                    return $this->response->setStatusCode(422)->setJSON([
+                        'success'    => false,
+                        'message'    => $message,
+                        'csrf_token' => csrf_token(),
+                        'csrf_hash'  => csrf_hash(),
+                    ]);
+                }
+
+                return redirect()->to('/reservations?selected=' . $id)
+                    ->with('error', $message);
+            }
+            $reason = $other !== '' ? 'Alasan lain: ' . $other : 'Alasan lain';
+        } elseif ($choice !== '') {
+            $reason = $choice;
+        }
+
+        // Status utama reservasi TETAP 'terbooking' sampai admin menyetujui pembatalan.
+        $reservationModel->update($id, [
+            'pengajuan'                 => 'batal',
+            'cancellation_status'       => 'pending',
+            'cancellation_reason'       => $reason,
+            'cancellation_requested_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $successMessage = 'Pengajuan pembatalan berhasil dikirim dan sedang ditinjau oleh admin. Reservasi dan jadwal tetap berlaku sampai disetujui.';
+
+        if ($isJson) {
+            $updated = $reservationModel->findUserReservationWithRoom($id, $userId);
+
+            return $this->response->setJSON([
+                'success'     => true,
+                'message'     => $successMessage,
+                'reservation' => $updated !== null ? $reservationModel->formatReservationForDisplay($updated) : null,
+                'csrf_token'  => csrf_token(),
+                'csrf_hash'   => csrf_hash(),
+            ]);
+        }
+
+        return redirect()->to('/reservations?selected=' . $id)
+            ->with('success', $successMessage);
+    }
+
+    private function wantsJson(): bool
+    {
+        return $this->request->isAJAX()
+            || str_contains(strtolower($this->request->getHeaderLine('Accept')), 'application/json');
     }
 
     public function create()

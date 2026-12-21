@@ -77,18 +77,38 @@ class AdminController extends BaseController
             ->get()
             ->getResultArray();
 
+        $pendingCancelBuilder = $db->table('reservations r')
+            ->select('r.*, u.nama AS nama_pelanggan, rm.nama_ruangan')
+            ->join('users u', 'u.id = r.user_id')
+            ->join('rooms rm', 'rm.id = r.room_id')
+            ->where('r.status', 'terbooking')
+            ->groupStart()
+                ->where('r.cancellation_status', 'pending')
+                ->orWhere('r.pengajuan', 'batal')
+            ->groupEnd();
+
+        $pendingCancelCount = (clone $pendingCancelBuilder)->countAllResults(false);
+        $pendingCancellations = $pendingCancelBuilder
+            ->orderBy('r.cancellation_requested_at', 'DESC')
+            ->orderBy('r.id', 'DESC')
+            ->limit(5)
+            ->get()
+            ->getResultArray();
+
         return view('admin/dashboard/index', [
-            'title'               => 'Dashboard Admin - Kolektif Space',
-            'date'                => $date,
-            'dateText'            => $dateText,
-            'totalRooms'          => $roomStats['aktif'] + $roomStats['nonaktif'],
-            'activeRooms'         => $roomStats['aktif'],
-            'inactiveRooms'       => $roomStats['nonaktif'],
-            'totalUsers'          => $totalUsers,
-            'reservationsToday'   => $reservationsToday,
-            'unpaidCount'         => $unpaidCount,
-            'unpaidReservations'  => $unpaidReservations,
-            'scheduleToday'       => $scheduleToday,
+            'title'                => 'Dashboard Admin - Kolektif Space',
+            'date'                 => $date,
+            'dateText'             => $dateText,
+            'totalRooms'           => $roomStats['aktif'] + $roomStats['nonaktif'],
+            'activeRooms'          => $roomStats['aktif'],
+            'inactiveRooms'        => $roomStats['nonaktif'],
+            'totalUsers'           => $totalUsers,
+            'reservationsToday'    => $reservationsToday,
+            'unpaidCount'          => $unpaidCount,
+            'unpaidReservations'   => $unpaidReservations,
+            'scheduleToday'        => $scheduleToday,
+            'pendingCancelCount'   => $pendingCancelCount,
+            'pendingCancellations' => $pendingCancellations,
         ]);
     }
 
@@ -262,8 +282,18 @@ class AdminController extends BaseController
         $status        = trim((string) $this->request->getGet('status'));
         $statusPayment = trim((string) $this->request->getGet('status_bayar'));
         $tanggal       = trim((string) $this->request->getGet('tanggal'));
+        $pengajuan     = trim((string) $this->request->getGet('pengajuan'));
 
-        $query = db_connect()->table('reservations r')
+        $db = db_connect();
+        $pendingCancelCount = $db->table('reservations r')
+            ->where('r.status', 'terbooking')
+            ->groupStart()
+                ->where('r.cancellation_status', 'pending')
+                ->orWhere('r.pengajuan', 'batal')
+            ->groupEnd()
+            ->countAllResults();
+
+        $query = $db->table('reservations r')
             ->select('r.*, u.nama AS nama_pelanggan, u.no_hp, rm.nama_ruangan')
             ->join('users u', 'u.id = r.user_id')
             ->join('rooms rm', 'rm.id = r.room_id');
@@ -283,14 +313,30 @@ class AdminController extends BaseController
         if ($tanggal !== '') {
             $query->where('r.tanggal', $tanggal);
         }
+        if ($pengajuan === 'batal') {
+            $query->where('r.status', 'terbooking')
+                ->groupStart()
+                    ->where('r.cancellation_status', 'pending')
+                    ->orWhere('r.pengajuan', 'batal')
+                ->groupEnd();
+        }
+
+        $reservations = $query
+            ->orderBy("CASE WHEN r.status = 'terbooking' AND (r.cancellation_status = 'pending' OR r.pengajuan = 'batal') THEN 0 ELSE 1 END", 'ASC', false)
+            ->orderBy('r.tanggal', 'DESC')
+            ->orderBy('r.jam_mulai', 'ASC')
+            ->get()
+            ->getResultArray();
 
         return view('admin/reservations/index', [
-            'title'         => 'Data Reservasi - Kolektif Space',
-            'reservations'  => $query->orderBy('r.tanggal', 'DESC')->orderBy('r.jam_mulai', 'ASC')->get()->getResultArray(),
-            'keyword'       => $keyword,
-            'status'        => $status,
-            'statusPayment' => $statusPayment,
-            'tanggal'       => $tanggal,
+            'title'              => 'Data Reservasi - Kolektif Space',
+            'reservations'       => $reservations,
+            'keyword'            => $keyword,
+            'status'             => $status,
+            'statusPayment'      => $statusPayment,
+            'tanggal'            => $tanggal,
+            'pengajuan'          => $pengajuan,
+            'pendingCancelCount' => $pendingCancelCount,
         ]);
     }
 
@@ -317,14 +363,117 @@ class AdminController extends BaseController
         foreach ($payments as $payment) {
             $paid += (float) $payment['jumlah'];
         }
-        $paid = max($paid, (float) $reservation['dp_nominal']);
+        if ($reservation['status_bayar'] === 'lunas') {
+            $paid = max($paid, (float) $reservation['total_harga']);
+        } elseif ($reservation['status_bayar'] === 'dp_dibayar') {
+            $paid = max($paid, (float) $reservation['dp_nominal']);
+        }
+
+        $reservationModel = new \App\Models\ReservationModel();
+        $isPendingCancel  = $reservationModel->isCancellationPending($reservation) && $reservation['status'] === 'terbooking';
+        $refundGuide      = $reservationModel->calculateSuggestedRefund($reservation, $paid, 'pelanggan');
 
         return view('admin/reservations/detail', [
-            'title'       => 'Detail Reservasi - Kolektif Space',
-            'reservation' => $reservation,
-            'paid'        => $paid,
-            'remaining'   => max(0, (float) $reservation['total_harga'] - $paid),
+            'title'           => 'Detail Reservasi - Kolektif Space',
+            'reservation'     => $reservation,
+            'paid'            => $paid,
+            'remaining'       => max(0, (float) $reservation['total_harga'] - $paid),
+            'isPendingCancel' => $isPendingCancel,
+            'refundGuide'     => $refundGuide,
         ]);
+    }
+
+    /** Menyetujui atau memproses pembatalan reservasi oleh admin (membuka kembali jadwal). */
+    public function approveCancellation(int $id): RedirectResponse
+    {
+        $reservationModel = new \App\Models\ReservationModel();
+        $reservation      = $reservationModel->find($id);
+
+        if ($reservation === null) {
+            return redirect()->to('/admin/reservations')
+                ->with('error', 'Reservasi tidak ditemukan.');
+        }
+
+        if (($reservation['status'] ?? '') !== 'terbooking') {
+            return redirect()->to('/admin/reservations/' . $id)
+                ->with('error', 'Hanya reservasi berstatus Dibooking yang dapat dibatalkan.');
+        }
+
+        $pembatalanOleh = trim((string) $this->request->getPost('pembatalan_oleh'));
+        if (! in_array($pembatalanOleh, ['pelanggan', 'no_show', 'kolektif'], true)) {
+            return redirect()->to('/admin/reservations/' . $id . '#pembatalan-reservasi')
+                ->withInput()
+                ->with('error', 'Pilih penyebab pembatalan.');
+        }
+
+        $refundRaw = trim((string) $this->request->getPost('refund_nominal'));
+        if ($refundRaw === '') {
+            $refundNominal = 0.0;
+        } elseif (! is_numeric($refundRaw)) {
+            return redirect()->to('/admin/reservations/' . $id . '#pembatalan-reservasi')
+                ->withInput()
+                ->with('error', 'Nominal refund tidak valid atau melebihi total harga reservasi.');
+        } else {
+            $refundNominal = (float) $refundRaw;
+        }
+
+        if ($refundNominal < 0 || $refundNominal > (float) $reservation['total_harga']) {
+            return redirect()->to('/admin/reservations/' . $id . '#pembatalan-reservasi')
+                ->withInput()
+                ->with('error', 'Nominal refund tidak valid atau melebihi total harga reservasi.');
+        }
+
+        $catatanAdmin = trim((string) $this->request->getPost('catatan_admin'));
+        if (mb_strlen($catatanAdmin) > 255) {
+            return redirect()->to('/admin/reservations/' . $id . '#pembatalan-reservasi')
+                ->withInput()
+                ->with('error', 'Catatan admin maksimal 255 karakter.');
+        }
+
+        $reservationModel->update($id, [
+            'status'              => 'dibatalkan',
+            'pengajuan'           => null,
+            'cancellation_status' => 'approved',
+            'pembatalan_oleh'     => $pembatalanOleh,
+            'refund_nominal'      => round($refundNominal, 2),
+            'catatan_admin'       => $catatanAdmin !== '' ? $catatanAdmin : null,
+        ]);
+
+        return redirect()->to('/admin/reservations/' . $id)
+            ->with('success', 'Pembatalan reservasi disetujui. Status berubah menjadi Dibatalkan dan jadwal ruangan telah dibuka kembali.');
+    }
+
+    /** Menolak pengajuan pembatalan pelanggan (status tetap Dibooking & jadwal tetap terkunci). */
+    public function rejectCancellation(int $id): RedirectResponse
+    {
+        $reservationModel = new \App\Models\ReservationModel();
+        $reservation      = $reservationModel->find($id);
+
+        if ($reservation === null) {
+            return redirect()->to('/admin/reservations')
+                ->with('error', 'Reservasi tidak ditemukan.');
+        }
+
+        if (($reservation['status'] ?? '') !== 'terbooking' || ! $reservationModel->isCancellationPending($reservation)) {
+            return redirect()->to('/admin/reservations/' . $id)
+                ->with('error', 'Tidak ada pengajuan pembatalan yang sedang menunggu untuk reservasi ini.');
+        }
+
+        $catatanAdmin = trim((string) $this->request->getPost('catatan_admin'));
+        if (mb_strlen($catatanAdmin) > 255) {
+            return redirect()->to('/admin/reservations/' . $id . '#pembatalan-reservasi')
+                ->withInput()
+                ->with('error', 'Catatan admin maksimal 255 karakter.');
+        }
+
+        $reservationModel->update($id, [
+            'pengajuan'           => null,
+            'cancellation_status' => 'rejected',
+            'catatan_admin'       => $catatanAdmin !== '' ? $catatanAdmin : null,
+        ]);
+
+        return redirect()->to('/admin/reservations/' . $id)
+            ->with('success', 'Pengajuan pembatalan ditolak. Reservasi tetap berstatus Dibooking dan jadwal tetap terkunci.');
     }
 
     /** Menghapus reservasi dari daftar admin, tanpa memproses pembatalan. */
