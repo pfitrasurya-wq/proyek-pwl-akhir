@@ -42,7 +42,7 @@
                 <article class="room-card">
                     <div class="room-card-image">
                         <?php if (! empty($room['foto'])): ?>
-                            <img src="<?= base_url($room['foto']) ?>" alt="<?= esc($room['nama_ruangan']) ?>">
+                            <img src="<?= esc(room_photo_url($room['foto'])) ?>" alt="<?= esc($room['nama_ruangan']) ?>">
                         <?php else: ?>
                             <div class="room-card-image-placeholder" aria-label="Ruangan belum memiliki foto">Foto ruangan belum tersedia</div>
                         <?php endif; ?>

@@ -60,7 +60,7 @@
                             <td><?= $index + 1 ?></td>
                             <td class="room-name-cell">
                                 <?php if (! empty($room['foto'])): ?>
-                                    <img src="<?= base_url($room['foto']) ?>" alt="<?= esc($room['nama_ruangan']) ?>">
+                                    <img src="<?= esc(room_photo_url($room['foto'])) ?>" alt="<?= esc($room['nama_ruangan']) ?>">
                                 <?php endif; ?>
                                 <div>
                                     <strong><?= esc($room['nama_ruangan']) ?></strong>

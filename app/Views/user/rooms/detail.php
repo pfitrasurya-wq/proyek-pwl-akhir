@@ -5,7 +5,7 @@
     <a class="room-back-link" href="<?= base_url('rooms') ?>">&larr; Kembali ke Daftar Ruangan</a>
     <article class="room-detail-card">
         <?php if (! empty($room['foto'])): ?>
-            <img src="<?= base_url($room['foto']) ?>" alt="<?= esc($room['nama_ruangan']) ?>" class="room-detail-image">
+            <img src="<?= esc(room_photo_url($room['foto'])) ?>" alt="<?= esc($room['nama_ruangan']) ?>" class="room-detail-image">
         <?php else: ?>
             <div class="room-detail-image room-detail-image-placeholder">Foto ruangan belum tersedia</div>
         <?php endif; ?>

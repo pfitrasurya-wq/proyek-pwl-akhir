@@ -14,5 +14,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call('UserSeeder');
         $this->call('RoomSeeder');
+        $this->call('RoomImageSeeder');
     }
 }

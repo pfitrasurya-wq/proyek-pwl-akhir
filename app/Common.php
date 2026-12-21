@@ -13,3 +13,20 @@
  *
  * @see: https://codeigniter.com/user_guide/extending/common.html
  */
+
+if (! function_exists('room_photo_url')) {
+    /**
+     * Mengubah nilai foto dari database menjadi URL yang bisa dipakai View.
+     * Nilai http(s) dipertahankan, sedangkan path lokal diberi base URL aplikasi.
+     */
+    function room_photo_url(?string $photo): string
+    {
+        if ($photo === null || $photo === '') {
+            return '';
+        }
+
+        return str_starts_with($photo, 'http://') || str_starts_with($photo, 'https://')
+            ? $photo
+            : base_url($photo);
+    }
+}

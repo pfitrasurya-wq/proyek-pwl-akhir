@@ -59,7 +59,7 @@
             <label for="foto">Foto Ruangan</label>
             <div class="room-photo-upload" id="room-photo-upload">
                 <?php if (! empty($room['foto'])): ?>
-                    <img id="room-photo-preview" src="<?= base_url($room['foto']) ?>" alt="Foto <?= esc($room['nama_ruangan']) ?>" class="room-photo-preview">
+                    <img id="room-photo-preview" src="<?= esc(room_photo_url($room['foto'])) ?>" alt="Foto <?= esc($room['nama_ruangan']) ?>" class="room-photo-preview">
                     <div id="room-photo-placeholder" class="room-photo-placeholder is-hidden" aria-hidden="true">▧</div>
                     <div class="room-photo-copy"><strong id="room-photo-title">Foto saat ini</strong><span id="room-photo-feedback">Foto ini tampil di Daftar Ruangan.</span><span>JPG atau PNG &middot; Disarankan foto lanskap</span></div>
                 <?php else: ?>

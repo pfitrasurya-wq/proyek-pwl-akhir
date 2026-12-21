@@ -47,6 +47,8 @@ php spark migrate:status
 php spark db:seed DatabaseSeeder
 ```
 
+`DatabaseSeeder` juga menjalankan `RoomImageSeeder`. Seeder ini mengisi foto demo berdasarkan jenis ruangan, tetapi tidak menimpa foto yang sudah diunggah admin.
+
 Seeder membuat akun dan ruangan contoh:
 
 - Admin: `admin@kolektif.com` / `admin123`
