@@ -39,19 +39,13 @@
     <?php else: ?>
         <div class="room-card-grid">
             <?php foreach ($rooms as $room): ?>
-                <?php
-                    $roomImages = [
-                        'Meeting Room' => 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80',
-                        'Event Space' => 'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&w=900&q=80',
-                        'Podcast Room' => 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=900&q=80',
-                        'Office Space' => 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80',
-                        'Private Room' => 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
-                    ];
-                    $imageUrl = $roomImages[$room['jenis']] ?? $roomImages['Meeting Room'];
-                ?>
                 <article class="room-card">
                     <div class="room-card-image">
-                        <img src="<?= esc($imageUrl) ?>" alt="<?= esc($room['nama_ruangan']) ?>">
+                        <?php if (! empty($room['foto'])): ?>
+                            <img src="<?= base_url($room['foto']) ?>" alt="<?= esc($room['nama_ruangan']) ?>">
+                        <?php else: ?>
+                            <div class="room-card-image-placeholder" aria-label="Ruangan belum memiliki foto">Foto ruangan belum tersedia</div>
+                        <?php endif; ?>
                         <span class="room-type-badge"><?= esc($room['jenis']) ?></span>
                         <span class="room-status-badge">Aktif</span>
                     </div>

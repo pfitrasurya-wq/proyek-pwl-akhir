@@ -7,12 +7,21 @@ use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\HTTP\RedirectResponse;
 use DateTimeImmutable;
 use DateTimeZone;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 /**
  * Controller halaman admin, termasuk ringkasan dashboard dan kelola data pengguna.
  */
 class AdminController extends BaseController
 {
+    private const ROOM_TYPES = [
+        'Meeting Room',
+        'Event Space',
+        'Podcast Room',
+        'Office Space',
+        'Private Room',
+    ];
+
     /** Menampilkan ringkasan operasional admin. */
     public function index(): string
     {
@@ -112,6 +121,189 @@ class AdminController extends BaseController
             'keyword'    => $keyword,
             'roleFilter' => $roleFilter,
         ]);
+    }
+
+    /** Menampilkan daftar ruangan admin dengan pencarian dan filter. */
+    public function rooms(): string
+    {
+        $keyword = trim((string) $this->request->getGet('q'));
+        $jenis   = trim((string) $this->request->getGet('jenis'));
+        $status  = trim((string) $this->request->getGet('status'));
+
+        $roomModel = new \App\Models\RoomModel();
+        $roomModel->select('rooms.*, COUNT(reservations.id) AS reservasi_aktif')
+            ->join(
+                'reservations',
+                "reservations.room_id = rooms.id AND reservations.status IN ('terbooking', 'selesai')",
+                'left',
+                false,
+            )
+            ->groupBy('rooms.id');
+
+        if ($keyword !== '') {
+            $roomModel->groupStart()
+                ->like('rooms.nama_ruangan', $keyword)
+                ->orLike('rooms.deskripsi', $keyword)
+                ->groupEnd();
+        }
+        if (in_array($jenis, self::ROOM_TYPES, true)) {
+            $roomModel->where('rooms.jenis', $jenis);
+        }
+        if (in_array($status, ['aktif', 'nonaktif'], true)) {
+            $roomModel->where('rooms.status', $status);
+        }
+
+        return view('admin/rooms/index', [
+            'title'     => 'Data Ruangan - Kolektif Space',
+            'rooms'     => $roomModel->orderBy('rooms.id', 'ASC')->findAll(),
+            'keyword'   => $keyword,
+            'jenis'     => $jenis,
+            'status'    => $status,
+            'roomTypes' => self::ROOM_TYPES,
+        ]);
+    }
+
+    /** Menampilkan form tambah atau edit ruangan. */
+    public function roomForm(?int $id = null): string
+    {
+        $room = null;
+        if ($id !== null) {
+            $room = (new \App\Models\RoomModel())->find($id);
+            if ($room === null) {
+                throw PageNotFoundException::forPageNotFound('Ruangan tidak ditemukan.');
+            }
+        }
+
+        return view('admin/rooms/form', [
+            'title'     => $room === null ? 'Tambah Ruangan - Kolektif Space' : 'Edit Ruangan - Kolektif Space',
+            'room'      => $room,
+            'roomTypes' => self::ROOM_TYPES,
+        ]);
+    }
+
+    /** Menyimpan ruangan baru. */
+    public function storeRoom(): RedirectResponse
+    {
+        $data = $this->roomInput();
+        if (! $this->validateRoom($data)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $data['foto'] = $this->uploadRoomPhoto();
+        (new \App\Models\RoomModel())->insert($data);
+
+        return redirect()->to('/admin/rooms')->with('success', 'Ruangan berhasil ditambahkan.');
+    }
+
+    /** Memperbarui ruangan yang sudah ada. */
+    public function updateRoom(int $id): RedirectResponse
+    {
+        $roomModel = new \App\Models\RoomModel();
+        $room = $roomModel->find($id);
+        if ($room === null) {
+            throw PageNotFoundException::forPageNotFound('Ruangan tidak ditemukan.');
+        }
+
+        $data = $this->roomInput();
+        if (! $this->validateRoom($data)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $newPhoto = $this->uploadRoomPhoto();
+        $data['foto'] = $newPhoto ?? $room['foto'];
+        $roomModel->update($id, $data);
+
+        return redirect()->to('/admin/rooms')->with('success', 'Data ruangan berhasil diperbarui.');
+    }
+
+    /** Mengaktifkan atau menonaktifkan ruangan. */
+    public function toggleRoomStatus(int $id): RedirectResponse
+    {
+        $roomModel = new \App\Models\RoomModel();
+        $room = $roomModel->find($id);
+        if ($room === null) {
+            throw PageNotFoundException::forPageNotFound('Ruangan tidak ditemukan.');
+        }
+
+        $newStatus = $room['status'] === 'aktif' ? 'nonaktif' : 'aktif';
+        $roomModel->update($id, ['status' => $newStatus]);
+
+        return redirect()->to('/admin/rooms')->with('success', 'Status ruangan berhasil diubah.');
+    }
+
+    /** Menghapus ruangan jika tidak memiliki reservasi aktif. */
+    public function deleteRoom(int $id): RedirectResponse
+    {
+        $roomModel = new \App\Models\RoomModel();
+        $room = $roomModel->find($id);
+        if ($room === null) {
+            return redirect()->to('/admin/rooms')->with('error', 'Ruangan tidak ditemukan.');
+        }
+
+        $activeReservations = (new \App\Models\ReservationModel())
+            ->where('room_id', $id)
+            ->whereIn('status', ['terbooking', 'selesai'])
+            ->countAllResults();
+
+        if ($activeReservations > 0) {
+            return redirect()->to('/admin/rooms')
+                ->with('error', 'Ruangan tidak dapat dihapus karena masih memiliki reservasi aktif.');
+        }
+
+        $roomModel->delete($id);
+
+        return redirect()->to('/admin/rooms')->with('success', 'Ruangan berhasil dihapus.');
+    }
+
+    private function roomInput(): array
+    {
+        return [
+            'nama_ruangan'  => trim((string) $this->request->getPost('nama_ruangan')),
+            'jenis'         => trim((string) $this->request->getPost('jenis')),
+            'status'        => trim((string) ($this->request->getPost('status') ?: 'aktif')),
+            'kapasitas'     => (int) $this->request->getPost('kapasitas'),
+            'harga_per_jam' => (float) $this->request->getPost('harga_per_jam'),
+            'deskripsi'     => trim((string) $this->request->getPost('deskripsi')),
+        ];
+    }
+
+    private function validateRoom(array $data): bool
+    {
+        return $this->validateData($data, [
+            'nama_ruangan'  => 'required|min_length[3]|max_length[100]',
+            'jenis'         => 'required|in_list[' . implode(',', self::ROOM_TYPES) . ']',
+            'status'        => 'required|in_list[aktif,nonaktif]',
+            'kapasitas'     => 'required|is_natural_no_zero',
+            'harga_per_jam' => 'required|decimal|greater_than_equal_to[0]',
+            'deskripsi'     => 'permit_empty|max_length[1000]',
+        ], [
+            'nama_ruangan' => [
+                'required'   => 'Nama ruangan wajib diisi.',
+                'min_length' => 'Nama ruangan minimal 3 karakter.',
+            ],
+            'jenis' => ['required' => 'Jenis ruangan wajib dipilih.', 'in_list' => 'Jenis ruangan tidak valid.'],
+            'status' => ['required' => 'Status ruangan wajib dipilih.', 'in_list' => 'Status ruangan tidak valid.'],
+            'kapasitas' => ['required' => 'Kapasitas wajib diisi.', 'is_natural_no_zero' => 'Kapasitas harus lebih dari 0.'],
+            'harga_per_jam' => ['required' => 'Harga per jam wajib diisi.', 'decimal' => 'Harga harus berupa angka.', 'greater_than_equal_to' => 'Harga tidak boleh negatif.'],
+        ]);
+    }
+
+    private function uploadRoomPhoto(): ?string
+    {
+        $file = $this->request->getFile('foto');
+        if (! $file || ! $file->isValid() || $file->hasMoved()) {
+            return null;
+        }
+
+        $directory = FCPATH . 'uploads/rooms';
+        if (! is_dir($directory)) {
+            mkdir($directory, 0775, true);
+        }
+
+        $fileName = $file->getRandomName();
+        $file->move($directory, $fileName);
+
+        return 'uploads/rooms/' . $fileName;
     }
 
     /**

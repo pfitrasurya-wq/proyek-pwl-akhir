@@ -46,15 +46,17 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     $routes->get('dashboard', 'AdminController::index');
 
+    // Kelola data ruangan
+    $routes->get('rooms', 'AdminController::rooms');
+    $routes->get('rooms/new', 'AdminController::roomForm');
+    $routes->post('rooms', 'AdminController::storeRoom');
+    $routes->get('rooms/(:num)/edit', 'AdminController::roomForm/$1');
+    $routes->post('rooms/(:num)', 'AdminController::updateRoom/$1');
+    $routes->post('rooms/(:num)/toggle-status', 'AdminController::toggleRoomStatus/$1');
+    $routes->post('rooms/(:num)/delete', 'AdminController::deleteRoom/$1');
+
     // Kelola data pengguna (lihat, cari/filter, dan hapus)
     $routes->get('users', 'AdminController::users');
     $routes->post('users/delete/(:num)', 'AdminController::deleteUser/$1');
-
-$routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     $routes->post('reservations/(:num)/lunasi', 'PembayaranController::settle/$1');
-});
-    
-    // Slot integrasi modul tim lain:
-    // $routes->get('rooms', 'AdminController::rooms');
-    // $routes->get('reservations', 'AdminController::reservations');
 });

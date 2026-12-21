@@ -13,7 +13,7 @@
         <a href="<?= base_url('admin/dashboard') ?>" class="sidebar-link <?= $currentPath === 'admin/dashboard' ? 'active' : '' ?>">
             Dashboard
         </a>
-        <a class="sidebar-link disabled" title="Modul belum diintegrasikan" aria-disabled="true">Data Ruangan</a>
+        <a href="<?= base_url('admin/rooms') ?>" class="sidebar-link <?= $currentPath === 'admin/rooms' || str_starts_with($currentPath, 'admin/rooms/') ? 'active' : '' ?>">Data Ruangan</a>
         <a class="sidebar-link disabled" title="Modul belum diintegrasikan" aria-disabled="true">Data Reservasi</a>
 
         <a href="<?= base_url('admin/users') ?>" class="sidebar-link <?= $currentPath === 'admin/users' ? 'active' : '' ?>">

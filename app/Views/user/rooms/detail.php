@@ -4,6 +4,11 @@
 <div class="room-detail-page">
     <a class="room-back-link" href="<?= base_url('rooms') ?>">&larr; Kembali ke Daftar Ruangan</a>
     <article class="room-detail-card">
+        <?php if (! empty($room['foto'])): ?>
+            <img src="<?= base_url($room['foto']) ?>" alt="<?= esc($room['nama_ruangan']) ?>" class="room-detail-image">
+        <?php else: ?>
+            <div class="room-detail-image room-detail-image-placeholder">Foto ruangan belum tersedia</div>
+        <?php endif; ?>
         <h1><?= esc($room['nama_ruangan']) ?></h1>
         <p><strong>Jenis:</strong> <?= esc($room['jenis']) ?></p>
         <p><strong>Kapasitas:</strong> <?= (int) $room['kapasitas'] ?> orang</p>
