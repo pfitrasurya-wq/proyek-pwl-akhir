@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
             ],
             [
                 'nama'     => 'Rina',
-                'email'    => 'Rina',
+                'email'    => 'rina@email.com',
                 'no_hp'    => '081234567890',
                 'password' => password_hash('password123', PASSWORD_DEFAULT),
                 'role'     => 'pelanggan',
