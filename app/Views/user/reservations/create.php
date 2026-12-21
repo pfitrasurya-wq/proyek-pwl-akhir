@@ -122,7 +122,7 @@ $metodeBayar = old('metode_bayar', $oldData['metode_bayar']);
                     <input type="radio" name="metode_bayar" value="di_tempat" <?= $metodeBayar === 'di_tempat' ? 'checked' : '' ?>>
                     <span>
                         <strong>Bayar di Tempat</strong>
-                        <small>Tunai atau kartu di kasir Kolektif</small>
+                        <small>Tunai atau kartu di kasir Kolektif (status Menunggu Bayar; jadwal belum terkunci sampai dibayar — siapa cepat bayar dia dapat)</small>
                     </span>
                 </label>
                 <?php if (isset($errors['metode_bayar'])): ?><small class="form-error"><?= esc($errors['metode_bayar']) ?></small><?php endif; ?>
@@ -178,11 +178,14 @@ $metodeBayar = old('metode_bayar', $oldData['metode_bayar']);
             </div>
 
             <div class="reservation-policy">
-                <strong>Ketentuan Reservasi:</strong>
+                <strong>Ringkasan Kebijakan Pembatalan &amp; Reservasi:</strong>
                 <ul>
-                    <li>Setelah klik Bayar, reservasi berstatus Terbooking dan jadwal terkunci.</li>
-                    <li>Status pembayaran tetap Menunggu Pembayaran sampai tombol Selesai ditekan.</li>
-                    <li>Pembayaran simulasi tidak perlu scan, transfer, atau konfirmasi admin.</li>
+                    <li><strong>Online (Collabo Pay):</strong> dimulai dari <em>Menunggu Bayar</em> (batas waktu <strong>15 menit</strong>) dan baru berstatus <strong>Terbooking</strong> (mengunci jadwal) setelah tombol <em>Selesai</em> ditekan.</li>
+                    <li><strong>Bayar di Tempat (DP maupun Lunas):</strong> berstatus <em>Menunggu Bayar</em> dan <strong>belum mengunci jadwal</strong> sampai pembayaran diterima di kasir (siapa cepat bayar dia dapat).</li>
+                    <li><strong>Opsi DP 30%:</strong> DP hangus jika dibatalkan alasan pribadi / no-show; refund 100% jika dibatalkan pihak Kolektif.</li>
+                    <li><strong>Opsi Lunas:</strong> refund 100% (&gt;7 hari), 75% (3–7 hari), 50% (1–2 hari), dan 0% (&lt;24 jam / no-show); pihak Kolektif 100%.</li>
+                    <li><strong>Reschedule:</strong> maksimal 1 kali, minimal 24 jam sebelum jadwal, bergantung ketersediaan ruangan.</li>
+                    <li>Pelanggan hanya mengajukan pembatalan/reschedule; admin yang memprosesnya.</li>
                 </ul>
             </div>
 

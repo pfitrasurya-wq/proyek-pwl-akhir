@@ -6,6 +6,8 @@ use App\Models\ReservationModel;
 use App\Models\RoomModel;
 use App\Models\PaymentModel;
 use CodeIgniter\HTTP\RedirectResponse;
+use DateTimeImmutable;
+use DateTimeZone;
 
 class ReservationController extends BaseController
 {
@@ -13,10 +15,28 @@ class ReservationController extends BaseController
     {
         $userId           = (int) session()->get('user_id');
         $reservationModel = new ReservationModel();
+        $reservationModel->expireOverduePayments();
         $rows             = $reservationModel->getUserReservationsWithRoom($userId);
 
+        $paymentModel   = new PaymentModel();
+        $paymentsByRes  = [];
+        $reservationIds = array_map(static fn (array $r): int => (int) $r['id'], $rows);
+        if ($reservationIds !== []) {
+            $paymentRows = $paymentModel
+                ->whereIn('reservation_id', $reservationIds)
+                ->orderBy('id', 'DESC')
+                ->findAll();
+            foreach ($paymentRows as $p) {
+                $paymentsByRes[(int) $p['reservation_id']][] = $p;
+            }
+        }
+
         $reservations = array_map(
-            static fn (array $row): array => $reservationModel->formatReservationForDisplay($row),
+            static function (array $row) use ($reservationModel, $paymentsByRes): array {
+                $formatted             = $reservationModel->formatReservationForDisplay($row);
+                $formatted['payments'] = $paymentsByRes[(int) $row['id']] ?? [];
+                return $formatted;
+            },
             $rows
         );
 
@@ -44,6 +64,7 @@ class ReservationController extends BaseController
     {
         $userId           = (int) session()->get('user_id');
         $reservationModel = new ReservationModel();
+        $reservationModel->expireOverduePayments();
         $reservation      = $reservationModel->findUserReservationWithRoom($id, $userId);
         $isJson           = $this->wantsJson();
 
@@ -59,7 +80,11 @@ class ReservationController extends BaseController
                 ->with('error', 'Data reservasi tidak ditemukan.');
         }
 
-        $formatted = $reservationModel->formatReservationForDisplay($reservation);
+        $formatted             = $reservationModel->formatReservationForDisplay($reservation);
+        $formatted['payments'] = (new PaymentModel())
+            ->where('reservation_id', $id)
+            ->orderBy('id', 'DESC')
+            ->findAll();
 
         if ($isJson) {
             return $this->response->setJSON([
@@ -122,6 +147,21 @@ class ReservationController extends BaseController
                 ->with('error', $message);
         }
 
+        if ($reservationModel->isReschedulePending($reservation)) {
+            $message = 'Pengajuan reschedule untuk reservasi ini sedang ditinjau oleh admin.';
+            if ($isJson) {
+                return $this->response->setStatusCode(409)->setJSON([
+                    'success'    => false,
+                    'message'    => $message,
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
+                ]);
+            }
+
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', $message);
+        }
+
         $allowedChoices = ['', 'Perubahan jadwal', 'Kegiatan dibatalkan', 'Alasan lain'];
         $choice         = trim((string) $this->request->getPost('cancellation_reason_choice'));
 
@@ -163,11 +203,12 @@ class ReservationController extends BaseController
         }
 
         // Status utama reservasi TETAP 'terbooking' sampai admin menyetujui pembatalan.
+        $nowWib = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d H:i:s');
         $reservationModel->update($id, [
             'pengajuan'                 => 'batal',
             'cancellation_status'       => 'pending',
             'cancellation_reason'       => $reason,
-            'cancellation_requested_at' => date('Y-m-d H:i:s'),
+            'cancellation_requested_at' => $nowWib,
         ]);
 
         $successMessage = 'Pengajuan pembatalan berhasil dikirim dan sedang ditinjau oleh admin. Reservasi dan jadwal tetap berlaku sampai disetujui.';
@@ -186,6 +227,135 @@ class ReservationController extends BaseController
 
         return redirect()->to('/reservations?selected=' . $id)
             ->with('success', $successMessage);
+    }
+
+    /**
+     * Mengajukan perubahan jadwal (reschedule) untuk reservasi aktif (FR-14, BR-18, PRD 6.5.C).
+     */
+    public function requestReschedule(int $id): RedirectResponse
+    {
+        $userId           = (int) session()->get('user_id');
+        $reservationModel = new ReservationModel();
+        $reservationModel->expireOverduePayments();
+        $reservation      = $reservationModel->findUserReservationWithRoom($id, $userId);
+
+        if ($reservation === null) {
+            return redirect()->to('/reservations')
+                ->with('error', 'Data reservasi tidak ditemukan.');
+        }
+
+        if (($reservation['status'] ?? '') !== 'terbooking') {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Hanya reservasi aktif berstatus Dibooking yang dapat diajukan reschedule.');
+        }
+
+        if ((int) ($reservation['jumlah_reschedule'] ?? 0) >= 1) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Reschedule hanya dapat dilakukan satu kali.');
+        }
+
+        if ($reservationModel->isCancellationPending($reservation)) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Pengajuan pembatalan untuk reservasi ini sedang ditinjau oleh admin.');
+        }
+
+        if ($reservationModel->isReschedulePending($reservation)) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Pengajuan reschedule untuk reservasi ini sudah dikirim dan sedang ditinjau oleh admin.');
+        }
+
+        $mode      = trim((string) $this->request->getPost('reschedule_mode'));
+        $newDate   = trim((string) $this->request->getPost('reschedule_tanggal'));
+        $newStart  = substr(trim((string) $this->request->getPost('reschedule_jam_mulai')), 0, 5);
+        $newEnd    = substr(trim((string) $this->request->getPost('reschedule_jam_selesai')), 0, 5);
+        $newReason = trim((string) $this->request->getPost('reschedule_reason'));
+
+        if (! in_array($mode, ['', 'same_day', 'other_day'], true)) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Mode pemindahan jadwal tidak valid.');
+        }
+
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $newDate)) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Format tanggal reschedule tidak valid.');
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $newDate));
+        if (! checkdate($month, $day, $year)) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Tanggal reschedule tidak valid.');
+        }
+
+        $tz     = new DateTimeZone('Asia/Jakarta');
+        $nowObj = new DateTimeImmutable('now', $tz);
+        $today  = $nowObj->format('Y-m-d');
+        if ($newDate < $today) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Tanggal tidak boleh di masa lalu.');
+        }
+
+        if ($mode === 'same_day' && $newDate !== (string) $reservation['tanggal']) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Untuk pemindahan jam di hari yang sama, tanggal harus sama dengan jadwal reservasi.');
+        }
+
+        if ($mode === 'other_day' && $newDate === (string) $reservation['tanggal']) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Untuk pemindahan ke hari lain, pilih tanggal yang berbeda dari jadwal saat ini.');
+        }
+
+        if (
+            ! preg_match('/^\d{2}:\d{2}$/', $newStart)
+            || ! preg_match('/^\d{2}:\d{2}$/', $newEnd)
+            || $newStart < '09:00'
+            || $newEnd > '23:00'
+            || $newEnd <= $newStart
+        ) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Jam selesai harus setelah jam mulai dan berada pada 09.00–23.00.');
+        }
+
+        $oldStart = substr((string) ($reservation['jam_mulai'] ?? ''), 0, 5);
+        $oldEnd   = substr((string) ($reservation['jam_selesai'] ?? ''), 0, 5);
+        if ($newDate === (string) $reservation['tanggal'] && $newStart === $oldStart && $newEnd === $oldEnd) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Jadwal baru harus berbeda dari jadwal sebelumnya.');
+        }
+
+        if (mb_strlen($newReason) > 255) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Alasan reschedule maksimal 255 karakter.');
+        }
+
+        $conflict = (new ReservationModel())
+            ->where('id !=', $id)
+            ->where('room_id', (int) $reservation['room_id'])
+            ->where('tanggal', $newDate)
+            ->whereIn('status', ['terbooking', 'selesai'])
+            ->groupStart()
+                ->where('jam_mulai <', $newEnd . ':00')
+                ->where('jam_selesai >', $newStart . ':00')
+            ->groupEnd()
+            ->first();
+
+        if ($conflict !== null) {
+            return redirect()->to('/reservations?selected=' . $id)
+                ->with('error', 'Ruangan sudah dipesan pada jam tersebut.');
+        }
+
+        $nowWib = (new DateTimeImmutable('now', $tz))->format('Y-m-d H:i:s');
+        $reservationModel->update($id, [
+            'pengajuan'               => 'reschedule',
+            'reschedule_status'       => 'pending',
+            'reschedule_tanggal'      => $newDate,
+            'reschedule_jam_mulai'    => $newStart . ':00',
+            'reschedule_jam_selesai'  => $newEnd . ':00',
+            'reschedule_reason'       => $newReason !== '' ? $newReason : null,
+            'reschedule_requested_at' => $nowWib,
+        ]);
+
+        return redirect()->to('/reservations?selected=' . $id)
+            ->with('success', 'Pengajuan reschedule berhasil dikirim dan sedang ditinjau oleh admin. Jadwal awal tetap berlaku sampai disetujui.');
     }
 
     private function wantsJson(): bool
@@ -289,6 +459,9 @@ class ReservationController extends BaseController
             return redirect()->back()->withInput()->with('errors', $errors);
         }
 
+        $reservationModel = new ReservationModel();
+        $reservationModel->expireOverduePayments();
+
         $db = \Config\Database::connect();
         $db->transStart();
 
@@ -302,7 +475,6 @@ class ReservationController extends BaseController
             return redirect()->back()->withInput()->with('errors', ['room_id' => 'Ruangan tidak aktif atau tidak ditemukan.']);
         }
 
-        $reservationModel = new ReservationModel();
         $conflict = $reservationModel
             ->where('room_id', $data['room_id'])
             ->where('tanggal', $data['tanggal'])
@@ -320,13 +492,17 @@ class ReservationController extends BaseController
             ]);
         }
 
-        $duration = (strtotime('1970-01-01 ' . $data['jam_selesai']) - strtotime('1970-01-01 ' . $data['jam_mulai'])) / 3600;
-        $total = round($duration * (float) $roomRow['harga_per_jam'], 2);
-        $dpNominal = $data['opsi_bayar'] === 'dp' ? round($total * 0.30, 2) : 0.00;
-        $now = date('Y-m-d H:i:s');
+        $duration   = (strtotime('1970-01-01 ' . $data['jam_selesai']) - strtotime('1970-01-01 ' . $data['jam_mulai'])) / 3600;
+        $total      = round($duration * (float) $roomRow['harga_per_jam'], 2);
+        $dpNominal  = $data['opsi_bayar'] === 'dp' ? round($total * 0.30, 2) : 0.00;
+        $nowObj     = new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta'));
+        $now        = $nowObj->format('Y-m-d H:i:s');
+        $expiredAt  = $nowObj->modify('+15 minutes')->format('Y-m-d H:i:s');
+
+        $isOnline = $data['metode_bayar'] === 'online';
 
         $reservationId = $reservationModel->insert([
-            'kode' => 'RSV-' . date('Ymd') . '-' . str_pad((string) random_int(1, 999), 3, '0', STR_PAD_LEFT),
+            'kode' => 'RSV-' . $nowObj->format('Ymd') . '-' . str_pad((string) random_int(1, 999), 3, '0', STR_PAD_LEFT),
             'user_id' => (int) session()->get('user_id'),
             'room_id' => $data['room_id'],
             'tanggal' => $data['tanggal'],
@@ -337,11 +513,9 @@ class ReservationController extends BaseController
             'metode_bayar' => $data['metode_bayar'],
             'dp_nominal' => $dpNominal,
             'keperluan' => $data['keperluan'],
-            'status' => 'terbooking',
-            'status_bayar' => $data['metode_bayar'] === 'online'
-                ? 'menunggu_pembayaran'
-                : ($data['opsi_bayar'] === 'dp' ? 'dp_dibayar' : 'lunas'),
-            'batas_bayar' => $data['metode_bayar'] === 'online' ? date('Y-m-d H:i:s', strtotime('+15 minutes')) : null,
+            'status' => 'menunggu',
+            'status_bayar' => 'menunggu_pembayaran',
+            'batas_bayar' => $isOnline ? $expiredAt : null,
             'jumlah_reschedule' => 0,
         ], true);
 
@@ -350,11 +524,11 @@ class ReservationController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Reservasi gagal disimpan.');
         }
 
-        if ($data['metode_bayar'] === 'online') {
+        if ($isOnline) {
             $paymentModel = new PaymentModel();
             $nominal = $data['opsi_bayar'] === 'dp' ? $dpNominal : $total;
             $paymentModel->insert([
-                'kode_transaksi' => 'TRX-' . date('Ymd') . '-' . str_pad((string) random_int(1, 999), 3, '0', STR_PAD_LEFT),
+                'kode_transaksi' => 'TRX-' . $nowObj->format('Ymd') . '-' . str_pad((string) random_int(1, 999), 3, '0', STR_PAD_LEFT),
                 'reservation_id' => $reservationId,
                 'jenis' => $data['opsi_bayar'] === 'dp' ? 'dp' : 'lunas',
                 'jumlah' => $nominal,
@@ -362,7 +536,7 @@ class ReservationController extends BaseController
                 'channel' => null,
                 'kode_bayar' => null,
                 'status' => 'menunggu',
-                'expired_at' => date('Y-m-d H:i:s', strtotime('+15 minutes')),
+                'expired_at' => $expiredAt,
                 'paid_at' => null,
                 'created_at' => $now,
             ]);
@@ -374,12 +548,11 @@ class ReservationController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Reservasi gagal disimpan.');
         }
 
-        if ($data['metode_bayar'] === 'online') {
-            return redirect()->to('/reservasi/' . $reservationId . '/bayar')
-                ->with('success', 'Reservasi berhasil dibuat dan berstatus Terbooking.');
+        if ($isOnline) {
+            return redirect()->to('/reservasi/' . $reservationId . '/bayar');
         }
 
         return redirect()->to('/reservations')
-            ->with('success', 'Reservasi berhasil dibuat dan berstatus Terbooking.');
+            ->with('success', 'Permintaan reservasi (Bayar di Tempat) berhasil dibuat dengan status Menunggu Bayar. Jadwal belum terkunci sampai pembayaran diterima di kasir (siapa cepat bayar dia dapat).');
     }
 }

@@ -80,7 +80,8 @@
                 <li>Maksimal satu kali per reservasi dan diajukan minimal 24 jam sebelum jadwal reservasi.</li>
                 <li>Jadwal baru bergantung pada ketersediaan. Jika tidak tersedia, jadwal awal tetap berlaku.</li>
                 <li>Tanpa biaya pembatalan: DP atau pembayaran lunas dialihkan ke jadwal baru.</li>
-                <li>Jika jadwal baru lebih mahal, pelanggan membayar selisihnya. Jika lebih murah, selisih mengikuti kesepakatan dengan pengelola.</li>
+                <li>Jika jadwal baru lebih mahal (misalnya durasi ditambah), pelanggan membayar selisihnya.</li>
+                <li>Jika jadwal baru lebih murah (misalnya durasi dikurangi): pada <strong>opsi DP</strong>, kelebihan DP awal otomatis dialokasikan sebagai tambahan pelunasan sehingga sisa pelunasan berkurang (ditampilkan pada popup Konfirmasi Pelunasan admin, tanpa pengembalian DP); pada <strong>opsi Lunas</strong>, selisih lebih bayar tidak di-refund otomatis dan mengikuti kebijakan atau kesepakatan dengan pengelola.</li>
             </ul>
         </section>
 

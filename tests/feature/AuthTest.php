@@ -124,7 +124,7 @@ final class AuthTest extends CIUnitTestCase
             'password' => 'password123',
         ]));
 
-        $pelangganResult->assertRedirectTo('/dashboard');
+        $pelangganResult->assertRedirectTo('/rooms');
         $this->assertTrue(session()->get('is_logged_in'));
         $this->assertSame('pelanggan', session()->get('role'));
         $this->assertSame('Rina Pelanggan', session()->get('nama'));
@@ -198,7 +198,7 @@ final class AuthTest extends CIUnitTestCase
     public function testProteksiHalamanDanPembatasanRoleAdmin(): void
     {
         // Belum login akses halaman pelanggan -> diarahkan ke /login
-        $guestUserPage = $this->get('/dashboard');
+        $guestUserPage = $this->get('/rooms');
         $guestUserPage->assertRedirectTo('/login');
 
         // Belum login akses halaman admin -> diarahkan ke /login
@@ -214,7 +214,7 @@ final class AuthTest extends CIUnitTestCase
             'is_logged_in' => true,
         ];
         $customerAdminPage = $this->withSession($pelangganSession)->get('/admin/dashboard');
-        $customerAdminPage->assertRedirectTo('/dashboard');
+        $customerAdminPage->assertRedirectTo('/rooms');
         $customerAdminPage->assertSessionHas('error', 'Akses ditolak. Halaman ini hanya untuk admin.');
 
         // Login sebagai admin akses /admin/dashboard -> diizinkan (HTTP 200)
@@ -248,7 +248,7 @@ final class AuthTest extends CIUnitTestCase
         $this->assertNull(session()->get('user_id'));
 
         // Setelah logout, akses halaman terproteksi harus kembali diarahkan ke /login
-        $afterLogout = $this->withSession()->get('/dashboard');
+        $afterLogout = $this->withSession()->get('/rooms');
         $afterLogout->assertRedirectTo('/login');
     }
 }

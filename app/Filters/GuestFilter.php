@@ -8,7 +8,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 /**
  * Filter untuk halaman tamu (login dan registrasi).
- * Pengguna yang sudah login akan diarahkan ke dashboard sesuai role masing-masing.
+ * Pengguna yang sudah login akan diarahkan ke halaman utama sesuai role masing-masing.
  */
 class GuestFilter implements FilterInterface
 {
@@ -19,7 +19,7 @@ class GuestFilter implements FilterInterface
                 return redirect()->to('/admin/dashboard');
             }
 
-            return redirect()->to('/dashboard');
+            return redirect()->to('/rooms');
         }
     }
 

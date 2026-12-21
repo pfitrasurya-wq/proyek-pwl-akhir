@@ -1,6 +1,6 @@
 <!-- Bilah navigasi atas bersama untuk area Pelanggan dan Admin -->
 <header class="app-navbar">
-    <a href="<?= base_url(session()->get('role') === 'admin' ? 'admin/dashboard' : 'dashboard') ?>" class="navbar-brand">
+    <a href="<?= base_url(session()->get('role') === 'admin' ? 'admin/dashboard' : 'rooms') ?>" class="navbar-brand">
         <img src="<?= base_url('assets/images/logo-kolektif.png') ?>" alt="Logo Kolektif Space" class="navbar-logo">
         <span class="navbar-brand-copy">
             <strong>Kolektif Collaboraction</strong>

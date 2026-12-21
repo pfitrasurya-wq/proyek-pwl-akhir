@@ -132,7 +132,7 @@ $jamLabel      = substr((string) ($reservation['jam_mulai'] ?? ''), 0, 5) . '–
         <?php if ($sisaBayar > 0): ?>
             <a class="kc-btn kc-btn-primary" href="<?= site_url('reservasi/' . $reservation['id'] . '/bayar') ?>">Bayar Sisa Pelunasan</a>
         <?php endif; ?>
-        <a class="kc-btn kc-btn-secondary" href="<?= site_url('dashboard') ?>">Kembali ke Dashboard</a>
+        <a class="kc-btn kc-btn-secondary" href="<?= site_url('rooms') ?>">Kembali ke Daftar Ruangan</a>
     </div>
 </div>
 <?= $this->endSection() ?>

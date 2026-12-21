@@ -276,66 +276,6 @@ body {
     margin-top: 4px;
 }
 
-/* ===== Halaman Dashboard Terproteksi ===== */
-
-.dashboard-container {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 24px 20px;
-}
-
-.dashboard-card {
-    background-color: #ffffff;
-    width: 100%;
-    max-width: 480px;
-    padding: 30px 28px;
-    border-radius: 10px;
-    border: 1px solid #ececec;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    text-align: center;
-}
-
-.dashboard-badge {
-    display: inline-block;
-    background-color: #f5ebe0;
-    color: #5a3d28;
-    font-size: 12px;
-    font-weight: bold;
-    padding: 4px 12px;
-    border-radius: 20px;
-    margin-bottom: 10px;
-}
-
-.dashboard-info {
-    background-color: #fafafa;
-    border: 1px solid #e5e5e5;
-    border-radius: 6px;
-    padding: 14px 16px;
-    margin: 18px 0;
-    text-align: left;
-    font-size: 14px;
-    color: #333333;
-    line-height: 1.7;
-}
-
-.logout-button {
-    width: 100%;
-    padding: 11px;
-    background-color: #6b4c35;
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: bold;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.logout-button:hover {
-    background-color: #563c29;
-}
-
 /* ===== Layout Bersama (Navbar, Sidebar, Konten, Footer) ===== */
 
 .app-navbar {
@@ -495,16 +435,6 @@ body {
     justify-content: flex-start;
 }
 
-.user-dashboard-card {
-    margin: 0 auto;
-}
-
-.user-placeholder-note {
-    font-size: 13px;
-    color: #666666;
-    line-height: 1.5;
-}
-
 .app-footer {
     text-align: center;
     padding: 14px 20px;
@@ -530,48 +460,6 @@ body {
 .page-subtitle {
     font-size: 13px;
     color: #666666;
-}
-
-.section-title {
-    font-size: 16px;
-    font-weight: bold;
-    color: #222222;
-    margin-bottom: 8px;
-}
-
-.content-card {
-    background-color: #ffffff;
-    border: 1px solid #ececec;
-    border-radius: 10px;
-    padding: 20px 22px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin-bottom: 20px;
-}
-
-.stat-card {
-    background-color: #ffffff;
-    border: 1px solid #ececec;
-    border-radius: 10px;
-    padding: 18px 20px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-
-.stat-label {
-    display: block;
-    font-size: 13px;
-    color: #666666;
-    margin-bottom: 6px;
-}
-
-.stat-value {
-    font-size: 26px;
-    color: #5a3d28;
 }
 
 .filter-bar {
@@ -1154,7 +1042,7 @@ body {
     font-size: 18px;
 }
 
-.reservation-detail-heading > div {
+.reservation-detail-heading>div {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -1241,7 +1129,7 @@ body {
     font-size: 21px;
 }
 
-.admin-modal-card > p {
+.admin-modal-card>p {
     color: #725f4e;
     font-size: 13px;
     line-height: 1.45;
@@ -1354,7 +1242,7 @@ body {
         display: block;
     }
 
-    .reservation-detail-heading > div {
+    .reservation-detail-heading>div {
         margin-top: 10px;
     }
 
@@ -2096,7 +1984,7 @@ body {
     margin-bottom: 12px;
 }
 
-.availability-slots > p {
+.availability-slots>p {
     font-size: 13px;
     color: #777777;
     margin-bottom: 12px;
@@ -2237,12 +2125,6 @@ body {
     font-size: 11px;
 }
 
-.slot-badge-free {
-    background-color: #e8f4eb;
-    border: 1px solid #75b68a;
-    color: #2d6740;
-}
-
 .slot-badge-occupied {
     background-color: #fff2ef;
     border: 1px solid #d7aaa2;
@@ -2280,8 +2162,7 @@ body {
 }
 
 .reservation-form-card,
-.reservation-summary-card,
-.reservation-history-card {
+.reservation-summary-card {
     background-color: #ffffff;
     border: 1px solid #dedede;
     border-radius: 9px;
@@ -2495,41 +2376,11 @@ body {
     text-decoration: none;
     font-size: 11.5px;
     padding: 0 12px;
+    background-color: #FFFAF3;
 }
 
-.reservation-history-card {
-    padding: 0;
-}
-
-.reservation-history-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    border-bottom: 1px solid #eeeeee;
-    padding: 14px;
-}
-
-.reservation-history-row:last-child {
-    border-bottom: none;
-}
-
-.reservation-history-row > div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.reservation-history-row small {
-    color: #777777;
-}
-
-.reservation-status,
-.reservation-status-pay {
-    border-radius: 20px;
-    font-size: 11px;
-    padding: 4px 8px;
-    background-color: #f1f1f1;
+.reservation-policy-button:hover {
+    background-color: #666666;
 }
 
 /* ===== Halaman Riwayat Reservasi & Modal Ajukan Pembatalan ===== */
@@ -2538,7 +2389,7 @@ body.modal-open {
     overflow: hidden;
 }
 
-.app-main-user > .alert {
+.app-main-user>.alert {
     width: 100%;
     max-width: 1180px;
     margin-left: auto;
@@ -2651,10 +2502,6 @@ body.modal-open {
     border-bottom: none;
 }
 
-.history-row.is-selected {
-    background-color: #f8f2ea;
-}
-
 .history-code {
     font-family: "Courier New", Courier, monospace;
     font-weight: bold;
@@ -2764,8 +2611,7 @@ body.modal-open {
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.btn-history-detail:hover,
-.btn-history-detail.is-active {
+.btn-history-detail:hover {
     background-color: #efe5d8;
     border-color: #9e8872;
 }
@@ -2810,13 +2656,6 @@ body.modal-open {
     gap: 12px;
 }
 
-.history-detail-card {
-    background-color: #f5ede2;
-    border: 1px solid #d9cbb8;
-    border-radius: 12px;
-    padding: 16px 18px;
-}
-
 .history-detail-header {
     display: flex;
     justify-content: space-between;
@@ -2835,15 +2674,6 @@ body.modal-open {
 .history-detail-created {
     font-size: 12px;
     color: #6e6051;
-}
-
-.history-detail-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr 1.1fr;
-    gap: 14px;
-    align-items: start;
-    font-size: 13px;
-    color: #362b22;
 }
 
 .history-detail-col p {
@@ -2876,6 +2706,8 @@ body.modal-open {
 .cancel-modal-card {
     width: 100%;
     max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
     background-color: #ffffff;
     border: 1px solid #e6ddd2;
     border-radius: 14px;
@@ -3006,13 +2838,6 @@ body.modal-open {
     background-color: #563c28;
 }
 
-@media (max-width: 900px) {
-    .history-detail-grid {
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
-}
-
 @media (max-width: 640px) {
     .cancel-modal-card {
         padding: 20px;
@@ -3133,7 +2958,7 @@ body.modal-open {
     color: #463108;
 }
 
-.admin-cancel-request-box > strong {
+.admin-cancel-request-box>strong {
     display: block;
     font-size: 13px;
     margin-bottom: 6px;
@@ -3379,7 +3204,7 @@ body.modal-open {
     line-height: 1.55;
 }
 
-.policy-list li + li {
+.policy-list li+li {
     margin-top: 7px;
 }
 
@@ -3411,10 +3236,6 @@ body.modal-open {
     .sidebar-nav {
         flex-direction: row;
         flex-wrap: wrap;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr;
     }
 
     .app-navbar {
@@ -3458,6 +3279,7 @@ body.modal-open {
 
 /* Penyesuaian tampilan untuk layar mobile */
 @media (max-width: 480px) {
+
     .login-card,
     .register-card {
         padding: 24px 20px;
@@ -3525,5 +3347,359 @@ body.modal-open {
     .availability-slot-header span,
     .availability-slot-row span {
         padding: 7px 6px;
+    }
+}
+
+/* ===== Reschedule & Payment Expiration ===== */
+
+.btn-history-reschedule {
+    display: inline-block;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5a3d28;
+    background-color: #f5ebe0;
+    border: 1px solid #d9c8b2;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn-history-reschedule:hover {
+    background-color: #eadbc9;
+}
+
+.badge-reschedule-pending {
+    display: inline-block;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #78350f;
+    background-color: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.badge-admin-pending-reschedule {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #78350f;
+    background-color: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 999px;
+}
+
+.reschedule-time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.admin-reschedule-box {
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #451a03;
+}
+
+.admin-reschedule-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.admin-reschedule-compare>div {
+    background-color: #ffffff;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.admin-reschedule-compare small {
+    font-size: 11px;
+    color: #78350f;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.kc-qr-box.is-expired {
+    opacity: 0.25;
+    filter: grayscale(100%);
+}
+
+.cancel-reschedule-panel {
+    margin: 4px 0 8px;
+    padding: 12px;
+    border: 1px solid #e6dccb;
+    border-radius: 8px;
+    background-color: #fcfaf7;
+}
+
+.cancel-reschedule-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.cancel-reschedule-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid #dcd0bf;
+    border-radius: 6px;
+    background-color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3a2d22;
+    cursor: pointer;
+}
+
+.cancel-reschedule-tab input[type="radio"] {
+    flex-shrink: 0;
+}
+
+.cancel-mode-block-note {
+    font-size: 12px;
+    color: #8b2019;
+    background-color: #fdecea;
+    border: 1px solid #f5b7b1;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 2px 0 8px;
+}
+
+.cancel-mode-block-note.is-warning {
+    color: #78350f;
+    background-color: #fffbeb;
+    border-color: #fde68a;
+}
+
+.slot-availability-box {
+    border: 1px solid #e5e5e5;
+    background-color: #fafafa;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #333333;
+}
+
+.slot-availability-box.slot-availability-ok {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+.slot-availability-box.slot-availability-conflict {
+    background-color: #fdecea;
+    border-color: #f5b7b1;
+    color: #8b2019;
+}
+
+.slot-booked-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.slot-booked-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    background-color: #f3e8d8;
+    color: #5a3d28;
+    border: 1px solid #dccbb3;
+}
+
+.slot-status-text {
+    margin-top: 6px;
+    font-weight: 600;
+}
+
+.slot-price-impact {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.14);
+    font-size: 12px;
+    line-height: 1.45;
+    color: #3a2d22;
+}
+
+.admin-reschedule-warning {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background-color: #ffffff;
+    border: 1px solid #f59e0b;
+    color: #78350f;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.admin-modal-card-wide {
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.admin-modal-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+#adm-detail-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.admin-detail-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.admin-detail-modal-grid section {
+    background-color: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+}
+
+.admin-detail-modal-grid h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #6b4c35;
+    margin-bottom: 6px;
+}
+
+.auto-refund-box {
+    background-color: #fbf7f0;
+    border: 1px solid #dfd3c2;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.auto-refund-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #6b4c35;
+}
+
+.auto-refund-amount {
+    font-size: 20px;
+    color: #2f241d;
+}
+
+.auto-refund-note {
+    font-size: 12px;
+    color: #5c4e43;
+    line-height: 1.4;
+}
+
+.admin-modal-divider {
+    margin-top: 14px;
+}
+
+.status-menunggu,
+.badge-status-menunggu {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.user-detail-modal-card {
+    max-width: 640px;
+}
+
+.user-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background-color: #fcfaf7;
+    border: 1px solid #e6dccb;
+    font-size: 13px;
+}
+
+.user-detail-payments {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #ece3d8;
+}
+
+.user-detail-payments h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #5a3d28;
+    margin-bottom: 8px;
+}
+
+.user-detail-payment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    background-color: #fafafa;
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.user-detail-payment-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.user-detail-payment-right {
+    text-align: right;
+}
+
+@media (max-width: 640px) {
+    .user-detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .admin-detail-modal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reschedule-time-grid,
+    .admin-reschedule-compare {
+        grid-template-columns: 1fr;
     }
 }

@@ -60,6 +60,8 @@ class RoomController extends BaseController
 
     public function availability()
     {
+        (new ReservationModel())->expireOverduePayments();
+
         $roomModel       = new RoomModel();
         $rooms           = $roomModel->where('status', 'aktif')->orderBy('id', 'ASC')->findAll();
         $requestedRoomId = (int) ($this->request->getGet('room_id') ?: 0);
@@ -96,6 +98,8 @@ class RoomController extends BaseController
      */
     public function slots()
     {
+        (new ReservationModel())->expireOverduePayments();
+
         $roomId  = (int) ($this->request->getGet('room_id') ?: 0);
         $tanggal = trim((string) ($this->request->getGet('tanggal') ?: date('Y-m-d')));
 
@@ -118,6 +122,20 @@ class RoomController extends BaseController
             ]);
         }
 
+        $excludeIdRaw = (int) ($this->request->getGet('exclude_reservation_id') ?: 0);
+        $excludeId    = null;
+        if ($excludeIdRaw > 0) {
+            $targetReservation = (new ReservationModel())->find($excludeIdRaw);
+            $currentUserId     = (int) session()->get('user_id');
+            $currentRole       = (string) session()->get('role');
+            if (
+                $targetReservation !== null
+                && ($currentRole === 'admin' || (int) $targetReservation['user_id'] === $currentUserId)
+            ) {
+                $excludeId = $excludeIdRaw;
+            }
+        }
+
         return $this->response->setJSON([
             'success' => true,
             'room'    => [
@@ -127,12 +145,14 @@ class RoomController extends BaseController
                 'harga_per_jam' => (float) $room['harga_per_jam'],
             ],
             'tanggal' => $tanggal,
-            'slots'   => $this->getAvailabilitySlots($room, $tanggal),
+            'slots'   => $this->getAvailabilitySlots($room, $tanggal, $excludeId),
         ]);
     }
 
     public function checkAvailability()
     {
+        (new ReservationModel())->expireOverduePayments();
+
         $isJsonRequest = $this->wantsJson();
 
         $rules = [
@@ -286,13 +306,13 @@ class RoomController extends BaseController
      *
      * @return list<array<string, mixed>>
      */
-    private function getAvailabilitySlots(?array $room, string $tanggal): array
+    private function getAvailabilitySlots(?array $room, string $tanggal, ?int $excludeReservationId = null): array
     {
         if ($room === null || ! $this->isValidDate($tanggal)) {
             return [];
         }
 
-        return (new ReservationModel())->getBookedSlotsByRoomAndDate((int) $room['id'], $tanggal);
+        return (new ReservationModel())->getBookedSlotsByRoomAndDate((int) $room['id'], $tanggal, $excludeReservationId);
     }
 
     private function isValidDate(string $date): bool

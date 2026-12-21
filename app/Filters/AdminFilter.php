@@ -21,7 +21,7 @@ class AdminFilter implements FilterInterface
 
         // Tolak akses jika role pengguna bukan admin
         if (session()->get('role') !== 'admin') {
-            return redirect()->to('/dashboard')
+            return redirect()->to('/rooms')
                 ->with('error', 'Akses ditolak. Halaman ini hanya untuk admin.');
         }
     }

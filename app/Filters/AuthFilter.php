@@ -30,7 +30,7 @@ class AuthFilter implements FilterInterface
                         ->with('error', 'Halaman tersebut khusus untuk pelanggan.');
                 }
 
-                return redirect()->to('/dashboard')
+                return redirect()->to('/rooms')
                     ->with('error', 'Anda tidak memiliki hak akses ke halaman tersebut.');
             }
         }

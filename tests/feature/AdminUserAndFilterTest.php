@@ -65,8 +65,8 @@ final class AdminUserAndFilterTest extends CIUnitTestCase
             'is_logged_in' => true,
         ];
 
-        $this->withSession($pelangganSession)->get('/login')->assertRedirectTo('/dashboard');
-        $this->withSession($pelangganSession)->get('/register')->assertRedirectTo('/dashboard');
+        $this->withSession($pelangganSession)->get('/login')->assertRedirectTo('/rooms');
+        $this->withSession($pelangganSession)->get('/register')->assertRedirectTo('/rooms');
 
         $adminSession = [
             'user_id'      => 1,
@@ -98,9 +98,9 @@ final class AdminUserAndFilterTest extends CIUnitTestCase
         ];
 
         $this->withSession($pelangganSession)->get('/admin/users')
-            ->assertRedirectTo('/dashboard');
+            ->assertRedirectTo('/rooms');
         $this->withSession($pelangganSession)->post('/admin/users/delete/' . $pelanggan['id'], $this->withCsrf())
-            ->assertRedirectTo('/dashboard');
+            ->assertRedirectTo('/rooms');
 
         // Pastikan data pelanggan tetap utuh
         $this->assertNotNull((new UserModel())->find($pelanggan['id']));

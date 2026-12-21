@@ -26,7 +26,7 @@
 
 ### 2.2 Deskripsi Produk
 
-Aplikasi web berbasis framework CodeIgniter 4 (PHP) dan MySQL (Laragon) yang memungkinkan pelanggan mendaftar, login, melihat daftar ruangan, memeriksa ketersediaan berdasarkan tanggal dan jam, lalu membuat reservasi dan memilih membayar DP (uang muka) atau langsung lunas. Reservasi diproses otomatis oleh sistem tanpa menunggu konfirmasi admin: begitu reservasi dibuat, statusnya langsung Terbooking dan jadwal ruangan terkunci sehingga tidak dapat dipesan pelanggan lain. Admin berfokus pada halaman admin untuk mengelola data ruangan, menandai pelunasan, memproses pengajuan pembatalan dan perubahan jadwal, serta memantau seluruh reservasi dari satu halaman. Sistem menolak reservasi yang waktunya beririsan dengan reservasi lain pada ruangan yang sama. Pembayaran online disediakan lewat halaman payment gateway simulasi (Collabo Pay) yang meniru tampilan gateway sungguhan, lengkap dengan metode pembayaran yang lazim dipakai di Indonesia dan QRIS buatan sendiri, tetapi tidak terhubung ke penyedia pembayaran mana pun dan tidak memproses uang sungguhan.
+Aplikasi web berbasis framework CodeIgniter 4 (PHP) dan MySQL (Laragon) yang memungkinkan pelanggan mendaftar, login, melihat daftar ruangan, memeriksa ketersediaan berdasarkan tanggal dan jam, lalu membuat reservasi dan memilih membayar DP (uang muka) atau langsung lunas. Untuk **metode online (Collabo Pay)**, reservasi langsung berstatus Terbooking dan jadwal ruangan terkunci selama batas waktu pembayaran 15 menit. Untuk **metode bayar di tempat** (baik DP 30% maupun Lunas 100%), reservasi dimulai dengan status **Menunggu Bayar** dan jadwal **belum terkunci** sampai pembayaran benar-benar diterima di kasir (siapa cepat bayar dia dapat); begitu dikonfirmasi admin, status berubah menjadi Terbooking dan pengajuan Menunggu lain yang bentrok otomatis dibatalkan. Admin berfokus pada halaman admin untuk mengelola data ruangan, mengonfirmasi pembayaran di tempat (**Terima DP / Terima Lunas**), menandai pelunasan, memproses pengajuan pembatalan dan perubahan jadwal lewat popup modal, serta memantau seluruh reservasi dari satu halaman. Sistem menolak reservasi yang waktunya beririsan dengan reservasi aktif (`Terbooking` atau `Selesai`) pada ruangan yang sama. Pembayaran online disediakan lewat halaman payment gateway simulasi (Collabo Pay) yang meniru tampilan gateway sungguhan, lengkap dengan metode pembayaran yang lazim dipakai di Indonesia dan QRIS buatan sendiri, tetapi tidak terhubung ke penyedia pembayaran mana pun dan tidak memproses uang sungguhan.
 
 ### 2.3 Visi Produk
 
@@ -92,7 +92,7 @@ Menjadi sistem reservasi yang praktis dan terpercaya bagi Kolektif Collaboractio
 
 - Cek ketersediaan dan deteksi bentrok jadwal otomatis.
 
-- Pembayaran dengan dua opsi (DP 30% atau langsung lunas) dan dua metode (online lewat payment gateway simulasi atau di tempat). Reservasi otomatis berstatus Terbooking saat dibuat tanpa menunggu konfirmasi admin. Pada metode online, status bayar (DP Dibayar atau Lunas) ditetapkan sistem setelah pembayaran simulasi berhasil; pada metode di tempat, status bayar ditetapkan sesuai opsi yang dipilih, dan admin menandai Lunas saat sisa DP diterima.
+- Pembayaran dengan dua opsi (DP 30% atau langsung lunas) dan dua metode (online lewat payment gateway simulasi atau di tempat). Baik metode **online (Collabo Pay)** (batas waktu 15 menit) maupun **di tempat** dimulai dengan status **`Menunggu Bayar`** dan **belum mengunci jadwal** (siapa cepat bayar dia dapat); status baru berubah menjadi **`Terbooking`** setelah transaksi online diselesaikan atau setelah admin mengonfirmasi **Terima DP (30%)** / **Terima Lunas (100%)** di kasir (dan admin menandai **Pelunasan** saat sisa DP diterima). Riwayat transaksi & kwitansi dapat dibuka dari popup **Detail** pada halaman Riwayat Reservasi.
 
 - Payment gateway simulasi Collabo Pay (lihat 6.6): halaman pembayaran bergaya gateway sungguhan dengan pilihan metode yang lazim di dunia nyata (QRIS, transfer bank, dan e-wallet). Setelah satu metode dipilih, QRIS buatan sendiri atau nomor rekening contoh langsung muncul, dan tombol Selesai dipakai seolah-olah sudah membayar. Seluruhnya berjalan di dalam aplikasi sebagai simulasi, tanpa integrasi ke penyedia pembayaran sungguhan.
 
@@ -130,7 +130,7 @@ Menjadi sistem reservasi yang praktis dan terpercaya bagi Kolektif Collaboractio
 
 - Satu reservasi hanya untuk satu ruangan dalam satu tanggal.
 
-- DP ditetapkan 30% dari total harga; pembayaran online memakai payment gateway simulasi Collabo Pay (tanpa uang dan tanpa penyedia pembayaran sungguhan). Reservasi tidak menunggu konfirmasi admin; admin hanya menandai pelunasan di tempat dan memproses pembatalan.
+- DP ditetapkan 30% dari total harga; pembayaran online memakai payment gateway simulasi Collabo Pay (tanpa uang dan tanpa penyedia pembayaran sungguhan). Reservasi online langsung terkunci selama 15 menit tanpa menunggu konfirmasi admin; reservasi bayar di tempat baru terkunci setelah pembayaran dikonfirmasi admin (**Terima DP / Terima Lunas**). Admin juga memproses pelunasan sisa DP, pembatalan (refund otomatis), dan reschedule.
 
 - Kode QRIS, nomor rekening, dan nomor e-wallet pada simulasi hanyalah data contoh buatan aplikasi sehingga tidak dapat dibayar lewat aplikasi e-wallet atau mobile banking asli. Pembayaran dianggap berhasil saat user menekan tombol Selesai.
 
@@ -146,17 +146,17 @@ Menjadi sistem reservasi yang praktis dan terpercaya bagi Kolektif Collaboractio
 | FR-02 | Login dan Logout | Pengguna masuk dengan email dan password, diarahkan ke halaman sesuai role, dan dapat keluar. | High |
 | FR-03 | Daftar Ruangan | User melihat daftar ruangan: nama, jenis, kapasitas, harga per jam. | High |
 | FR-04 | Cek Ketersediaan | User memilih ruangan, tanggal, dan jam; sistem menampilkan tersedia atau bentrok. | High |
-| FR-05 | Buat Reservasi (Create) | User mengisi form reservasi, memilih opsi bayar (DP 30% atau langsung lunas) dan metode bayar (online lewat Collabo Pay atau di tempat). Sistem menghitung total harga dan nominal bayar, lalu menolak jika jadwal bentrok. Sebelum reservasi disimpan, sistem menampilkan ringkasan kebijakan pembatalan (lihat 6.5). Jika jadwal aman, reservasi langsung tersimpan berstatus Terbooking dan jadwal terkunci tanpa menunggu konfirmasi admin; untuk metode online, user langsung diarahkan ke halaman pembayaran (FR-16). | High |
-| FR-06 | Riwayat dan Ajukan Pembatalan Reservasi | User melihat reservasinya beserta status, dan mengajukan pembatalan untuk reservasi yang Terbooking. User tidak dapat membatalkan langsung; pembatalan menunggu konfirmasi dan diproses admin sesuai kebijakan 6.5. | High |
+| FR-05 | Buat Reservasi (Create) | User mengisi form reservasi, memilih opsi bayar (DP 30% atau langsung lunas) dan metode bayar (online lewat Collabo Pay atau di tempat). Sistem menghitung total harga dan nominal bayar, lalu menolak jika jadwal bentrok dengan reservasi `Terbooking`/`Selesai`. Sebelum reservasi disimpan, sistem menampilkan ringkasan kebijakan pembatalan (lihat 6.5). Jika jadwal aman: untuk metode **online**, reservasi langsung tersimpan berstatus `Terbooking` (jadwal terkunci 15 menit, antrean `Menunggu` yang bentrok dibatalkan otomatis) dan user diarahkan ke halaman pembayaran (FR-16); untuk metode **di tempat** (DP maupun Lunas), reservasi tersimpan berstatus `Menunggu Bayar` dan **belum mengunci jadwal** sampai pembayaran diterima di kasir (siapa cepat bayar dia dapat). | High |
+| FR-06 | Riwayat dan Ajukan Pembatalan Reservasi | User melihat reservasinya beserta status, dan mengajukan pembatalan untuk reservasi yang `Terbooking`. Saat memilih alasan *"Perubahan jadwal"* pada modal Ajukan Batal, muncul form pindah jadwal (pindah jam di hari yang sama atau di hari lain) lengkap dengan pengecekan slot anti-bentrok dan estimasi biaya. User tidak dapat membatalkan atau memindahkan jadwal secara langsung; pengajuan menunggu konfirmasi admin sesuai kebijakan 6.5. | High |
 | FR-07 | CRUD Ruangan | Admin menambah, melihat, mengubah, dan menghapus data ruangan. | High |
-| FR-08 | Kelola Reservasi | Admin melihat semua reservasi, mengubah status (Terbooking, Selesai, Dibatalkan), dan menghapus data. Admin tidak perlu menyetujui reservasi baru karena status Terbooking diberikan otomatis oleh sistem. | High |
-| FR-09 | Penandaan Pelunasan | Admin menandai pelunasan sisa pembayaran (online atau di tempat) pada reservasi opsi DP sehingga status bayar berubah dari DP Dibayar menjadi Lunas. | High |
+| FR-08 | Kelola Reservasi | Admin melihat semua reservasi (termasuk filter `Menunggu Bayar`, `Dibooking`, `Selesai`, `Dibatalkan`), meninjau **Lihat Detail**, **Tinjau Batal**, **Tinjau Reschedule**, **Konfirmasi Pelunasan**, dan **Hapus** lewat popup modal. Menghapus reservasi menghapus data beserta transaksi `payments` terkait dari daftar admin maupun riwayat pelanggan dan membuka kembali jadwal. | High |
+| FR-09 | Konfirmasi Bayar di Tempat & Pelunasan | Admin mengonfirmasi **Terima DP (30%)** atau **Terima Lunas (100%)** di kasir untuk reservasi bayar di tempat (mengunci jadwal menjadi `Terbooking` dan membatalkan antrean `Menunggu` lain yang bentrok), serta menandai **Pelunasan** sisa DP maupun selisih/kelebihan bayar hasil reschedule (DP maupun Lunas). | High |
 | FR-10 | Search dan Filter | Cari ruangan berdasarkan nama dan filter berdasarkan jenis; admin mencari reservasi berdasarkan nama pelanggan dan memfilter berdasarkan status dan tanggal. | Medium |
 | FR-11 | Dashboard Admin | Ringkasan: jumlah ruangan, jumlah user, reservasi hari ini, reservasi yang belum lunas, dan pengajuan pembatalan atau reschedule yang menunggu diproses. | Medium |
 | FR-12 | Validasi Input | Semua form divalidasi dan menampilkan pesan error di bawah field (lihat 6.2). | High |
 | FR-13 | CLI (Spark) | Perintah php spark reservasi:buat-admin dan reservasi:hari-ini (lihat 6.3). | Low |
-| FR-14 | Pengajuan Reschedule | User mengajukan perubahan jadwal untuk reservasi yang berstatus Terbooking: maksimal satu kali, minimal 24 jam sebelum jadwal, dan bergantung pada ketersediaan ruangan. Admin memeriksa ketersediaan, lalu pembayaran dialihkan ke jadwal baru (lihat 6.5). | High |
-| FR-15 | Pembatalan dan Pengembalian Dana | Admin memproses pengajuan pembatalan dari user: menentukan penyebab (pelanggan, no-show, atau pihak Kolektif), menetapkan DP hangus atau nominal refund sesuai 6.5, mengubah status menjadi Dibatalkan, dan mencatatnya. | High |
+| FR-14 | Pengajuan Reschedule | User mengajukan perubahan jadwal melalui modal **Ajukan Batal → Perubahan jadwal** (pindah jam di hari yang sama atau di hari lain) untuk reservasi yang `Terbooking`: maksimal satu kali, dengan cek ketersediaan slot real-time anti-bentrok dan estimasi selisih biaya. Pengajuan kurang dari 24 jam tetap diteruskan dengan catatan kebijakan untuk keputusan admin. Admin memeriksa ketersediaan, lalu pembayaran dialihkan ke jadwal baru (lihat 6.5). | High |
+| FR-15 | Pembatalan dan Pengembalian Dana | Admin memproses pengajuan pembatalan dari user melalui popup: menentukan penyebab (`pelanggan`, `no_show`, atau `kolektif`), **nominal refund dihitung otomatis oleh sistem** sesuai 6.5 (Rp0 jika belum dibayar), mengubah status menjadi `Dibatalkan`, dan mencatatnya. | High |
 | FR-16 | Halaman Pembayaran Simulasi (Collabo Pay) | Untuk metode online, user melihat halaman pembayaran bergaya payment gateway: ringkasan pesanan, nominal yang harus dibayar, hitung mundur batas waktu 15 menit, dan pilihan metode (QRIS, transfer bank, e-wallet). Begitu user memilih satu metode, detailnya langsung muncul di halaman yang sama: kode QRIS jika memilih QRIS, atau nomor rekening (data contoh) jika memilih bank seperti BCA, disertai tombol Selesai (lihat 6.6). | High |
 | FR-17 | QRIS Simulasi Buatan Sendiri | Untuk metode QRIS, sistem membuat sendiri gambar kode QR dalam kartu bergaya QRIS dengan nama merchant, nominal, kode transaksi, dan hitung mundur, berlabel QRIS SIMULASI. Karena tidak ada payment gateway sungguhan yang mendeteksi pemindaian, tombol Selesai dipakai agar seolah-olah pembayaran sudah dilakukan. | High |
 | FR-18 | Konfirmasi Selesai dan Status Transaksi | Saat user menekan tombol Selesai, transaksi menjadi Berhasil, status bayar reservasi diperbarui, dan bukti pembayaran ditampilkan. Status transaksi: Menunggu Pembayaran, Berhasil, atau Kedaluwarsa. Transaksi pembayaran awal yang kedaluwarsa membatalkan reservasi otomatis dan membuka kembali jadwal. User dapat membayar sisa DP lewat halaman yang sama, dan admin melihat daftar transaksi beserta metode dan statusnya. | High |
@@ -167,7 +167,7 @@ Dua reservasi pada ruangan dan tanggal yang sama dianggap bentrok jika:
 
 jam_mulai_baru < jam_selesai_lama **dan** jam_selesai_baru > jam_mulai_lama
 
-Reservasi berstatus Terbooking dan Selesai dihitung sehingga jadwalnya terkunci sejak reservasi dibuat; reservasi Dibatalkan tidak dihitung. Pengecekan bentrok dan penyimpanan reservasi dijalankan dalam satu transaksi database (transStart() dan transComplete() CodeIgniter) dengan penguncian baris (SELECT ... FOR UPDATE) agar dua pelanggan tidak dapat lolos pada saat bersamaan. Jika reservasi lama selesai pukul 10.00 dan reservasi baru mulai pukul 10.00, itu **tidak** bentrok.
+Reservasi berstatus **Terbooking** dan **Selesai** dihitung sehingga jadwalnya terkunci; reservasi berstatus **Menunggu Bayar** (bayar di tempat yang belum dibayar di kasir) dan **Dibatalkan** **tidak** dihitung dan tidak mengunci jadwal. Begitu ada pelanggan yang lebih dulu membayar (online maupun dikonfirmasi di kasir), reservasi `Menunggu Bayar` lain yang beririsan dibatalkan otomatis. Pengecekan bentrok dan penguncian jadwal dijalankan dalam satu transaksi database (`transStart()` dan `transComplete()` CodeIgniter) dengan penguncian baris (`SELECT ... FOR UPDATE`) agar dua pelanggan tidak dapat lolos pada saat bersamaan. Jika reservasi lama selesai pukul 10.00 dan reservasi baru mulai pukul 10.00, itu **tidak** bentrok.
 
 ### 6.2 Validasi dan Tipe Data
 
@@ -199,13 +199,22 @@ Seluruh aturan ditulis pada Validation CodeIgniter 4 (aturan di Controller atau 
 
 - Metode bayar ada dua: online (lewat payment gateway simulasi Collabo Pay, lihat 6.6) atau di tempat (tunai atau kartu di kasir), dan berlaku untuk DP, pelunasan, maupun bayar lunas langsung.
 
-- Opsi DP: begitu reservasi dibuat, reservasi langsung Terbooking tanpa menunggu konfirmasi admin. Pada metode online, status bayar Menunggu Pembayaran sampai transaksi simulasi berhasil, lalu menjadi DP Dibayar; pada metode di tempat, status bayar langsung DP Dibayar. Sisa 70% dilunasi di tempat (admin menandai Lunas) atau online lewat halaman pembayaran yang sama (otomatis Lunas setelah transaksi berhasil) sebelum ruangan dipakai.
+- Opsi DP: pada metode **online**, reservasi langsung `Terbooking` (jadwal terkunci 15 menit) dan status bayar `Menunggu Pembayaran` sampai transaksi simulasi berhasil lalu menjadi `DP Dibayar`. Pada metode **di tempat** (tanpa batas 15 menit), reservasi berstatus **`Menunggu Bayar`** dan **belum mengunci jadwal** sampai pembayaran diterima di kasir (siapa cepat bayar dia dapat); saat admin menekan **Terima DP (30%)**, status reservasi berubah menjadi `Terbooking`, jadwal terkunci, antrean `Menunggu Bayar` lain yang bentrok dibatalkan otomatis, dan status bayar menjadi `DP Dibayar`. Sisa 70% dilunasi di tempat (admin menandai `Lunas`) atau online lewat halaman pembayaran yang sama sebelum ruangan dipakai.
 
-- Opsi lunas langsung: reservasi langsung Terbooking tanpa menunggu konfirmasi admin. Pada metode online, status bayar Menunggu Pembayaran sampai transaksi simulasi berhasil, lalu menjadi Lunas; pada metode di tempat, status bayar langsung Lunas.
+- Opsi lunas langsung: pada metode **online**, reservasi langsung `Terbooking` (jadwal terkunci 15 menit) dan status bayar `Menunggu Pembayaran` sampai transaksi simulasi berhasil lalu menjadi `Lunas`. Pada metode **di tempat** (tanpa batas 15 menit), reservasi berstatus **`Menunggu Bayar`** dan **belum mengunci jadwal** sampai pembayaran diterima di kasir (siapa cepat bayar dia dapat); saat admin menekan **Terima Lunas (100%)**, status reservasi berubah menjadi `Terbooking`, jadwal terkunci, antrean `Menunggu Bayar` lain yang bentrok dibatalkan otomatis, dan status bayar menjadi `Lunas`. Jika reservasi dibatalkan sebelum pembayaran dikonfirmasi (`Menunggu Pembayaran`), nominal refund otomatis adalah Rp0.
 
-- Batas waktu pembayaran: 15 menit sejak reservasi dibuat. Jika pembayaran awal tidak berhasil dalam waktu tersebut, transaksi berstatus Kedaluwarsa, reservasi dibatalkan otomatis oleh sistem, dan jadwal terbuka kembali.
+- Batas waktu pembayaran online: 15 menit sejak reservasi dibuat. Jika pembayaran awal online tidak berhasil dalam waktu tersebut, transaksi berstatus Kedaluwarsa, reservasi dibatalkan otomatis oleh sistem, dan jadwal terbuka kembali.
 
-- Penguncian jadwal: reservasi Terbooking dan Selesai mengunci jadwal, termasuk reservasi yang masih Menunggu Pembayaran selama batas waktunya belum habis. Sejak reservasi dibuat, ruangan pada jam tersebut tidak dapat dipesan pelanggan lain dan user tidak dapat membatalkan sendiri.
+- Penguncian jadwal: hanya reservasi **`Terbooking`** dan **`Selesai`** yang mengunci jadwal (termasuk reservasi online yang masih `Menunggu Pembayaran` selama batas 15 menit belum habis). Reservasi **`Menunggu Bayar`** (metode bayar di tempat) **tidak** mengunci jadwal sampai benar-benar dibayar dan dikonfirmasi di kasir.
+
+| Tahap | Opsi DP 30% (Bayar di Tempat) | Opsi Lunas 100% (Bayar di Tempat) |
+| --- | --- | --- |
+| User buat reservasi | `Menunggu Bayar` · `Menunggu Pembayaran` (jadwal **belum** terkunci) | `Menunggu Bayar` · `Menunggu Pembayaran` (jadwal **belum** terkunci) |
+| Jika pelanggan lain bayar duluan | Otomatis berubah menjadi `Dibatalkan` | Otomatis berubah menjadi `Dibatalkan` |
+| Bayar tahap 1 di kasir | Admin klik **Terima DP (30%)** → `Terbooking` · `DP Dibayar` (jadwal terkunci) | Admin klik **Terima Lunas (100%)** → `Terbooking` · `Lunas` (jadwal terkunci) |
+| Pelunasan sisa 70% | Admin klik **Pelunasan** → `Lunas` | *(sudah lunas)* |
+| Batal sebelum bayar | Refund otomatis **Rp0** | Refund otomatis **Rp0** |
+| Batal sesudah bayar | DP hangus (`0%`), kecuali pihak Kolektif (`100%`) | Ikut tabel refund Lunas (`100/75/50/0%`) |
 
 - Pembatalan harus menunggu konfirmasi, sehingga user hanya mengajukan dan admin yang memprosesnya sesuai kebijakan pada 6.5; setiap pembatalan serta pengembalian dana dicatat oleh admin.
 
@@ -256,9 +265,13 @@ Persentase dihitung dari total pembayaran yang sudah diterima. Waktu dihitung da
 
 4. Tidak dikenakan biaya pembatalan; DP atau pembayaran lunas dialihkan ke jadwal baru.
 
-5. Jika harga jadwal baru lebih mahal, pelanggan membayar selisihnya.
+5. Jika harga jadwal baru lebih mahal (misalnya karena durasi jam ditambah), pelanggan membayar selisihnya.
 
-6. Jika harga jadwal baru lebih murah, selisih mengikuti kebijakan atau kesepakatan dengan pengelola.
+6. Jika harga jadwal baru lebih murah (misalnya karena durasi jam dikurangi), berlaku ketentuan berikut:
+   - **Opsi DP 30%:** total harga disesuaikan dan seluruh DP awal otomatis dialokasikan sebagai tambahan pelunasan sehingga sisa pelunasan berkurang (ditampilkan pada popup **Konfirmasi Pelunasan** admin), tanpa pengembalian DP. Jika DP awal melebihi total harga baru, sisa pelunasan menjadi Rp0 dan admin dapat langsung mengonfirmasi pelunasan untuk menandai **Lunas**.
+   - **Opsi Lunas:** selisih lebih bayar tidak di-refund otomatis oleh sistem dan hanya diselesaikan manual apabila disepakati oleh pengelola.
+
+Contoh perubahan durasi: pelanggan memesan 4 jam seharga Rp600.000 (opsi DP 30% = Rp180.000) lalu mengajukan pengurangan menjadi 2 jam (Rp300.000). Jika disetujui admin, DP Rp180.000 tetap dialihkan dan sisa pelunasan berkurang dari Rp420.000 menjadi Rp120.000. Apabila pelanggan sudah membayar lunas Rp600.000 lalu mengurangi menjadi 2 jam (Rp300.000), sistem mencatat kelebihan bayar Rp300.000 di `catatan_admin` tanpa refund otomatis. Sebaliknya, jika durasi ditambah dari 2 jam (Rp300.000) menjadi 4 jam (Rp600.000), pelanggan membayar selisih tambah Rp300.000.
 
 **D. Pembatalan atau Perubahan dari Pihak Kolektif**
 
@@ -287,7 +300,7 @@ Fitur ini meniru pengalaman memakai payment gateway sungguhan sepenuhnya di dala
 | QRIS | QRIS (semua e-wallet dan mobile banking) | Kode QRIS buatan sendiri beserta nominal dan hitung mundur, lalu tombol Selesai. |
 | Transfer Bank | BCA, BNI, BRI, Mandiri | Nomor rekening contoh (dummy) atas nama Kolektif Collaboraction Space, nominal, dan petunjuk singkat transfer, lalu tombol Selesai. |
 | E-wallet | GoPay, OVO, DANA, ShopeePay | Nomor e-wallet tujuan contoh (dummy), nominal, dan petunjuk singkat, lalu tombol Selesai. |
-| Di Tempat | Tunai atau kartu di kasir | Tidak melewati Collabo Pay; dicatat sebagai metode bayar di tempat dan pelunasan ditandai admin. |
+| Di Tempat | Tunai atau kartu di kasir | Tidak melewati Collabo Pay; dimulai dengan status `Menunggu Bayar` (jadwal belum terkunci, siapa cepat bayar dia dapat) tanpa batas 15 menit online, lalu dikonfirmasi admin di kasir (**Terima DP / Terima Lunas**) dan **Pelunasan** sisa DP. |
 
 **B. Status Transaksi**
 
@@ -342,7 +355,7 @@ Fitur ini meniru pengalaman memakai payment gateway sungguhan sepenuhnya di dala
 
 user flow reservasi · 9 langkah, 1 keputusan
 
-Reservasi hanya dapat disimpan jika jadwalnya tidak bentrok. Setelah itu reservasi langsung berstatus Terbooking dan jadwal terkunci tanpa menunggu konfirmasi admin; sisa pembayaran (jika memilih DP) dilunasi di tempat atau online sebelum ruangan dipakai dan ditandai Lunas oleh admin. Untuk metode online, user diarahkan ke halaman pembayaran simulasi Collabo Pay (lihat 6.6); status bayar berubah setelah transaksi simulasi berhasil, dan reservasi dibatalkan otomatis jika batas waktu 15 menit habis.
+Reservasi hanya dapat disimpan jika jadwalnya tidak bentrok dengan reservasi aktif (`Terbooking`/`Selesai`). Untuk metode **online**, reservasi langsung berstatus `Terbooking` dan jadwal terkunci selama batas waktu pembayaran 15 menit di halaman simulasi Collabo Pay (lihat 6.6); jika batas waktu habis, reservasi dibatalkan otomatis. Untuk metode **bayar di tempat** (DP maupun Lunas), reservasi berstatus **`Menunggu Bayar`** dan **belum mengunci jadwal** sampai pembayaran diterima dan dikonfirmasi oleh admin di kasir (**Terima DP** / **Terima Lunas**), dengan prinsip siapa cepat bayar dia dapat.
 
 ### 8.2 Use Case Diagram
 
@@ -368,7 +381,7 @@ User (pelanggan) membuat reservasi dan mengajukan pembatalan, sedangkan Admin me
 | --- | --- |
 | Aktor | User |
 | Prasyarat | User sudah login dan ruangan berstatus aktif. |
-| Alur utama | 1) User membuka daftar ruangan, lalu mencari atau memfilter berdasarkan jenis. 2) Memilih ruangan, tanggal, jam mulai, dan jam selesai. 3) Sistem memvalidasi input dan memeriksa bentrok jadwal. 4) Sistem menghitung total harga dan nominal DP 30%. 5) User mengisi keperluan, memilih opsi bayar (DP atau lunas) dan metode bayar (online atau di tempat), lalu menyimpan; kebijakan pembatalan ditampilkan sebelum reservasi disimpan. 6) Reservasi langsung tersimpan dengan status Terbooking tanpa menunggu konfirmasi admin. Untuk metode di tempat, status bayar langsung DP Dibayar (opsi DP) atau Lunas (opsi lunas). Untuk metode online, status bayar Menunggu Pembayaran dan user diarahkan ke halaman pembayaran (UC-05). |
+| Alur utama | 1) User membuka daftar ruangan, lalu mencari atau memfilter berdasarkan jenis. 2) Memilih ruangan, tanggal, jam mulai, dan jam selesai. 3) Sistem memvalidasi input dan memeriksa bentrok terhadap reservasi aktif (`Terbooking`/`Selesai`). 4) Sistem menghitung total harga dan nominal DP 30%. 5) User mengisi keperluan, memilih opsi bayar (DP atau lunas) dan metode bayar (online atau di tempat), lalu menyimpan; ringkasan kebijakan pembatalan ditampilkan sebelum reservasi disimpan. 6) Untuk metode **online**, reservasi langsung tersimpan berstatus `Terbooking` (jadwal terkunci 15 menit, antrean `Menunggu Bayar` yang bentrok dibatalkan otomatis) dan user diarahkan ke halaman pembayaran (UC-05). Untuk metode **di tempat** (DP maupun Lunas), reservasi tersimpan berstatus **`Menunggu Bayar`** dan **belum mengunci jadwal** sampai dibayar di kasir (siapa cepat bayar dia dapat). |
 | Alur alternatif | Input tidak valid: tampil pesan error. Jadwal bentrok: tampil pesan "Ruangan sudah dipesan pada jam tersebut." dan user memilih jadwal lain. User ingin membatalkan: user mengajukan pembatalan dari riwayat, lalu admin memprosesnya (lihat UC-04). |
 | Hasil | Reservasi tercatat dan jadwal langsung terkunci tanpa menunggu konfirmasi admin. |
 
@@ -388,7 +401,7 @@ User (pelanggan) membuat reservasi dan mengajukan pembatalan, sedangkan Admin me
 | --- | --- |
 | Aktor | Admin |
 | Prasyarat | Ada reservasi berstatus Terbooking. |
-| Alur utama | 1) Admin membuka Data Reservasi, lalu mencari atau memfilter berdasarkan status. 2) Untuk opsi DP, setelah sisa pembayaran diterima di tempat, admin mengubah status bayar menjadi Lunas; pelunasan online otomatis menjadi Lunas lewat UC-05. 3) Jika ada pengajuan pembatalan atau reschedule dari user, admin memprosesnya sesuai kebijakan 6.5 (DP hangus, refund sesuai persentase, atau pengalihan pembayaran ke jadwal baru) dan mencatat hasilnya. 4) Setelah ruangan dipakai, admin mengubah status reservasi menjadi Selesai. |
+| Alur utama | 1) Admin membuka Data Reservasi, lalu mencari atau memfilter berdasarkan status (`Menunggu Bayar`, `Dibooking`, `Selesai`, `Dibatalkan`). 2) Untuk bayar di tempat, admin menekan **Terima DP (30%)** atau **Terima Lunas (100%)** saat uang diterima di kasir (status menjadi `Terbooking`, jadwal terkunci, dan antrean `Menunggu Bayar` lain yang bentrok dibatalkan otomatis); untuk pelunasan sisa DP maupun penyesuaian hasil reschedule (DP & Lunas), admin memproses melalui popup **Konfirmasi Pelunasan**. 3) Jika ada pengajuan pembatalan atau reschedule dari user, admin meninjau melalui popup **Tinjau Batal** (nominal refund dihitung otomatis) atau **Tinjau Reschedule** (cek bentrok & selisih harga) dan mencatat hasilnya. 4) Setelah ruangan dipakai, admin mengubah status reservasi menjadi `Selesai`. |
 | Alur alternatif | Pengajuan pembatalan disetujui: admin mengubah status menjadi Dibatalkan sehingga jadwal terbuka kembali. Reschedule tidak dapat dipenuhi karena jadwal baru tidak tersedia: jadwal awal tetap berlaku. |
 | Hasil | Status reservasi dan pembayaran tercatat lengkap. |
 
@@ -414,17 +427,17 @@ User (pelanggan) membuat reservasi dan mengajukan pembatalan, sedangkan Admin me
 | BR-06 | Reservasi hanya boleh dalam jam operasional 09.00 sampai 23.00 WIB, per jam, pada satu tanggal, dan jam selesai harus setelah jam mulai. |
 | BR-07 | Tanggal reservasi tidak boleh di masa lalu. |
 | BR-08 | Hanya ruangan berstatus aktif yang dapat dipesan. |
-| BR-09 | Dua reservasi pada ruangan dan tanggal yang sama tidak boleh beririsan jam; reservasi Dibatalkan tidak dihitung (lihat 6.1). |
+| BR-09 | Dua reservasi aktif (`Terbooking`/`Selesai`) pada ruangan dan tanggal yang sama tidak boleh beririsan jam; reservasi `Menunggu Bayar` (belum dibayar di tempat) dan `Dibatalkan` tidak dihitung (lihat 6.1). |
 | BR-10 | Total harga = durasi (jam) x harga per jam. Pelanggan memilih bayar DP (30% dari total harga) atau langsung lunas, secara online (payment gateway simulasi) atau di tempat. |
 | BR-11 | User tidak dapat membatalkan reservasi secara langsung; user hanya mengajukan pembatalan dan admin yang memprosesnya setelah konfirmasi. |
-| BR-12 | Reservasi otomatis berstatus Terbooking saat dibuat, dan sejak itu jadwalnya tidak dapat dipesan pelanggan lain tanpa menunggu konfirmasi admin; perubahan status menjadi Lunas (untuk opsi DP), Selesai, atau Dibatalkan dilakukan oleh admin, kecuali status Lunas pada pembayaran online yang ditetapkan sistem setelah transaksi berhasil dan pembatalan otomatis karena batas waktu pembayaran habis (BR-22). |
+| BR-12 | Reservasi **online** otomatis berstatus `Terbooking` dan mengunci jadwal selama 15 menit (batal otomatis jika lewat batas waktu, BR-22). Reservasi **bayar di tempat** (DP maupun Lunas) berstatus awal `Menunggu Bayar` dan **belum mengunci jadwal** sampai admin mengonfirmasi **Terima DP (30%)** atau **Terima Lunas (100%)** di kasir (siapa cepat bayar dia dapat; antrean `Menunggu Bayar` lain yang beririsan dibatalkan otomatis). Perubahan menjadi `Lunas`, `Selesai`, atau `Dibatalkan` dilakukan oleh admin (kecuali status `DP Dibayar`/`Lunas` pada pembayaran online). |
 | BR-13 | Ruangan yang masih punya reservasi aktif tidak boleh dihapus, hanya dinonaktifkan. |
 | BR-14 | Kebijakan pembatalan dan pengembalian dana ditampilkan kepada pelanggan sebelum reservasi disimpan (lihat 6.5). |
 | BR-15 | Seluruh pembatalan hanya dapat diproses oleh admin, dan setiap pembatalan serta pengembalian dana dicatat oleh admin. |
 | BR-16 | Reservasi DP: DP hangus jika dibatalkan pelanggan karena alasan pribadi atau pelanggan tidak hadir (no-show). |
 | BR-17 | Reservasi lunas: refund 100% jika dibatalkan lebih dari 7 hari sebelum acara, 75% pada 3 sampai 7 hari, 50% pada 1 sampai 2 hari, dan 0% jika kurang dari 24 jam atau no-show. Persentase dihitung dari total pembayaran yang sudah diterima. |
-| BR-18 | Reschedule maksimal satu kali per reservasi, diajukan minimal 24 jam sebelum jadwal, dan hanya jika jadwal baru tersedia. Tidak dikenakan biaya pembatalan; DP atau pembayaran lunas dialihkan ke jadwal baru. |
-| BR-19 | Jika harga jadwal baru lebih mahal, pelanggan membayar selisihnya; jika lebih murah, selisih mengikuti kebijakan atau kesepakatan dengan pengelola. |
+| BR-18 | Reschedule maksimal satu kali per reservasi (diajukan melalui modal Ajukan Batal → Perubahan jadwal untuk pindah jam di hari yang sama atau di hari lain), hanya jika jadwal baru tidak bentrok. Pengajuan kurang dari 24 jam tetap diteruskan dengan catatan kebijakan untuk keputusan admin. Tidak dikenakan biaya pembatalan; DP atau pembayaran lunas dialihkan ke jadwal baru. |
+| BR-19 | Jika harga jadwal baru lebih mahal (misalnya durasi ditambah), pelanggan membayar selisihnya. Jika lebih murah (misalnya durasi dikurangi): pada opsi DP, sisa pelunasan berkurang dan DP tidak dikembalikan (bila DP ≥ total baru, status langsung Lunas); pada opsi Lunas, selisih lebih bayar tidak di-refund otomatis dan mengikuti kebijakan atau kesepakatan dengan pengelola. |
 | BR-20 | Jika pembatalan atau perubahan jadwal berasal dari pihak Kolektif, DP atau pembayaran lunas dikembalikan 100%, atau pelanggan dapat memilih pindah jadwal. |
 | BR-21 | Pembayaran online hanya berupa simulasi: tidak ada uang sungguhan maupun integrasi penyedia pembayaran, nomor rekening dan e-wallet hanyalah data contoh, pembayaran dianggap berhasil saat user menekan tombol Selesai, dan halaman berlabel MODE SIMULASI. |
 | BR-22 | Pembayaran awal harus berhasil dalam 15 menit sejak reservasi dibuat; jika tidak, transaksi Kedaluwarsa, reservasi dibatalkan otomatis, dan jadwal terbuka kembali. |
@@ -481,8 +494,8 @@ Desain sengaja diringkas. Data DP dan pelunasan digabung ke tabel reservasi agar
 | metode_bayar | ENUM('online','di_tempat') | Online (Collabo Pay) atau bayar di tempat |
 | dp_nominal | DECIMAL(12,2) | 30% dari total harga; 0 jika opsi lunas |
 | keperluan | VARCHAR(255) |  |
-| status | ENUM('terbooking','selesai','dibatalkan') | Default 'terbooking' |
-| status_bayar | ENUM('menunggu_pembayaran','dp_dibayar','lunas') | Diisi sistem saat reservasi dibuat: menunggu_pembayaran untuk metode online, atau sesuai opsi_bayar untuk metode di tempat. Berubah otomatis setelah transaksi berhasil; admin mengubah ke 'lunas' saat pelunasan di tempat |
+| status | ENUM('menunggu','terbooking','selesai','dibatalkan') | `menunggu` untuk bayar di tempat sebelum dibayar di kasir (belum mengunci jadwal); `terbooking` setelah online dibuat atau setelah bayar di tempat dikonfirmasi |
+| status_bayar | ENUM('menunggu_pembayaran','dp_dibayar','lunas') | Diisi sistem `menunggu_pembayaran` saat reservasi dibuat (baik online maupun di tempat). Berubah otomatis setelah transaksi online berhasil, atau oleh admin saat konfirmasi **Terima DP**, **Terima Lunas**, maupun **Pelunasan** di kasir |
 | batas_bayar | DATETIME, NULL | created_at + 15 menit untuk metode online; NULL untuk metode di tempat |
 | jumlah_reschedule | TINYINT | Default 0; maksimal 1 |
 | pengajuan | ENUM('batal','reschedule'), NULL | Diisi user saat mengajukan; dikosongkan admin setelah diproses |
@@ -541,7 +554,7 @@ reservasi-ruangan/ (project CodeIgniter 4)
 
 3. Sistem memeriksa bentrok. Jika bentrok, tampil pesan error; jika aman, user memilih opsi bayar (DP 30% atau lunas) dan metode bayar (online atau di tempat), kebijakan pembatalan ditampilkan, lalu reservasi disimpan.
 
-4. Sistem langsung menetapkan reservasi Terbooking tanpa menunggu konfirmasi admin dan jadwal terkunci untuk pelanggan lain. Untuk metode di tempat, status bayar langsung DP Dibayar (opsi DP) atau Lunas (opsi lunas).
+4. Untuk metode **online**, sistem langsung menetapkan status `Terbooking` (jadwal terkunci 15 menit) dan membatalkan antrean `Menunggu Bayar` yang bentrok. Untuk metode **bayar di tempat** (DP maupun Lunas, tanpa batas 15 menit), sistem menetapkan status **`Menunggu Bayar`** (**belum** mengunci jadwal — siapa cepat bayar dia dapat) sampai admin mengonfirmasi **Terima DP (30%)** atau **Terima Lunas (100%)** di kasir.
 
 5. Untuk metode online, user diarahkan ke halaman pembayaran simulasi Collabo Pay dengan batas waktu 15 menit, memilih metode (QRIS, transfer bank, atau e-wallet) sehingga muncul QRIS atau nomor rekening contoh, lalu menekan tombol Selesai seolah-olah sudah membayar; status bayar menjadi DP Dibayar atau Lunas. Jika batas waktu habis, reservasi dibatalkan otomatis dan jadwal terbuka kembali.
 

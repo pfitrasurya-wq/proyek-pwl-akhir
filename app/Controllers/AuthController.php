@@ -19,7 +19,7 @@ class AuthController extends BaseController
             return redirect()->to('/admin/dashboard');
         }
 
-        return redirect()->to('/dashboard');
+        return redirect()->to('/rooms');
     }
 
     /**

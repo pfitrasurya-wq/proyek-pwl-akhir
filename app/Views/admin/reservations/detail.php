@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php
-    $statusLabels = ['terbooking' => 'Dibooking', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'];
+    $statusLabels = ['menunggu' => 'Menunggu Bayar', 'terbooking' => 'Dibooking', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'];
     $causeLabels  = ['pelanggan' => 'Permintaan Pelanggan', 'no_show' => 'Tidak Hadir (No-Show)', 'kolektif' => 'Pihak Kolektif'];
     $paymentLabel = $reservation['status_bayar'] === 'dp_dibayar' ? 'DP Dibayar (30%)' : ucfirst(str_replace('_', ' ', $reservation['status_bayar']));
 ?>
@@ -21,6 +21,127 @@
         <section><h2>Rincian Pembayaran</h2><p>Total: <strong>Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?></strong> (<?= esc(strtoupper($reservation['opsi_bayar'])) ?>)</p><p>Sudah dibayar: <strong>Rp <?= esc(number_format($paid, 0, ',', '.')) ?></strong> · Sisa: <strong>Rp <?= esc(number_format($remaining, 0, ',', '.')) ?></strong></p></section>
     </div>
     <div class="reservation-detail-note"><strong>Pembayaran awal otomatis, pelunasan oleh admin</strong><span>Untuk reservasi Dibooking atau Dibatalkan, status bayar hanya DP Dibayar (30%) atau Lunas. Pelunasan setelah DP dicatat admin.</span></div>
+
+    <?php if (! empty($isPendingReschedule) || in_array($reservation['reschedule_status'] ?? null, ['approved', 'rejected'], true)): ?>
+        <div class="admin-cancel-panel" id="reschedule-reservasi">
+            <h2 class="reservation-cancel-title">Perubahan Jadwal (Reschedule)</h2>
+
+            <?php if (! empty($isPendingReschedule) && ! empty($reschedulePreview)): ?>
+                <div class="admin-reschedule-box" role="alert">
+                    <strong>Pengajuan Reschedule dari Pelanggan (Menunggu Tinjauan)</strong>
+                    <p><strong>Waktu Pengajuan:</strong> <?= esc($reservation['reschedule_requested_at'] ?: '-') ?></p>
+                    <p><strong>Alasan Pelanggan:</strong> <?= esc($reservation['reschedule_reason'] ?: 'Tidak mencantumkan alasan') ?></p>
+                    <?php if (! empty($reschedulePreview['under_24h'])): ?>
+                        <p style="color: #78350f; font-weight: 600;">Catatan Kebijakan: Jadwal kurang dari 24 jam sebelum acara — keputusan persetujuan sepenuhnya di tangan admin.</p>
+                    <?php endif; ?>
+
+                    <div class="admin-reschedule-compare">
+                        <div>
+                            <small>Jadwal Saat Ini</small>
+                            <strong><?= esc($reservation['tanggal']) ?> &middot; <?= esc(substr($reservation['jam_mulai'], 0, 5)) ?>–<?= esc(substr($reservation['jam_selesai'], 0, 5)) ?></strong>
+                            <span>Total: Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?></span>
+                        </div>
+                        <div>
+                            <small>Jadwal Baru yang Diajukan</small>
+                            <strong><?= esc($reschedulePreview['tanggal']) ?> &middot; <?= esc($reschedulePreview['jam_mulai']) ?>–<?= esc($reschedulePreview['jam_selesai']) ?></strong>
+                            <span>
+                                Total baru: Rp <?= esc(number_format((float) $reschedulePreview['new_total'], 0, ',', '.')) ?>
+                                <?php if ($reschedulePreview['price_diff'] > 0): ?>
+                                    (+Rp <?= esc(number_format((float) $reschedulePreview['price_diff'], 0, ',', '.')) ?> selisih tambah)
+                                <?php elseif ($reschedulePreview['price_diff'] < 0): ?>
+                                    (-Rp <?= esc(number_format(abs((float) $reschedulePreview['price_diff']), 0, ',', '.')) ?> selisih turun)
+                                <?php else: ?>
+                                    (tanpa selisih harga)
+                                <?php endif; ?>
+                            </span>
+                        </div>
+                    </div>
+
+                    <p>
+                        <strong>Ketersediaan Slot Baru:</strong>
+                        <?php if ($reschedulePreview['is_available']): ?>
+                            <span style="color: #166534; font-weight: 700;">Tersedia (tidak bentrok)</span>
+                        <?php else: ?>
+                            <span style="color: #b3261e; font-weight: 700;">Bentrok dengan reservasi lain — silakan tolak pengajuan ini</span>
+                        <?php endif; ?>
+                    </p>
+
+                    <?php if (($reschedulePreview['overpaid'] ?? 0) > 0): ?>
+                        <?php if (($reservation['opsi_bayar'] ?? 'dp') === 'dp' && ($reservation['status_bayar'] ?? '') === 'dp_dibayar'): ?>
+                            <div class="admin-reschedule-warning">
+                                <strong>Perhatian Kelebihan DP:</strong> DP awal yang sudah dibayar (Rp <?= esc(number_format($paid, 0, ',', '.')) ?>) melebihi total jadwal baru sebesar <strong>Rp <?= esc(number_format((float) $reschedulePreview['overpaid'], 0, ',', '.')) ?></strong>. Kelebihan DP otomatis dialokasikan sebagai tambahan pelunasan dan dapat dikonfirmasi melalui popup <strong>Konfirmasi Pelunasan</strong> (sisa pelunasan Rp 0).
+                            </div>
+                        <?php else: ?>
+                            <div class="admin-reschedule-warning">
+                                <strong>Perhatian Lebih Bayar:</strong> Pembayaran awal (Rp <?= esc(number_format($paid, 0, ',', '.')) ?>) melebihi total jadwal baru sebesar <strong>Rp <?= esc(number_format((float) $reschedulePreview['overpaid'], 0, ',', '.')) ?></strong>. Tidak ada refund otomatis sistem — rincian akan tampil di popup <strong>Konfirmasi Pelunasan</strong> (sisa pelunasan Rp 0) untuk dikonfirmasi admin.
+                            </div>
+                        <?php endif; ?>
+                    <?php elseif (($reschedulePreview['price_diff'] ?? 0) > 0): ?>
+                        <div class="admin-reschedule-warning">
+                            <strong>Selisih Tambah Biaya:</strong> Pelanggan perlu membayar tambahan <strong>Rp <?= esc(number_format((float) $reschedulePreview['price_diff'], 0, ',', '.')) ?></strong> (sisa pelunasan baru: Rp <?= esc(number_format((float) ($reschedulePreview['new_remaining'] ?? 0), 0, ',', '.')) ?>).
+                        </div>
+                    <?php elseif (($reschedulePreview['price_diff'] ?? 0) < 0 && ($reservation['opsi_bayar'] ?? 'dp') === 'dp'): ?>
+                        <div class="admin-reschedule-warning">
+                            <strong>Pengurangan Durasi (Opsi DP):</strong> DP tetap dialihkan penuh (Rp <?= esc(number_format($paid, 0, ',', '.')) ?>) dan sisa pelunasan berkurang menjadi <strong>Rp <?= esc(number_format((float) ($reschedulePreview['new_remaining'] ?? 0), 0, ',', '.')) ?></strong>.
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="admin-cancel-forms has-reject">
+                    <form action="<?= base_url('admin/reservations/' . $reservation['id'] . '/reschedule/approve') ?>" method="post" class="admin-cancel-card">
+                        <?= csrf_field() ?>
+                        <h3>Setujui Reschedule &amp; Pindahkan Jadwal</h3>
+                        <p class="reservation-detail-muted">Pembayaran yang sudah diterima (Rp <?= esc(number_format($paid, 0, ',', '.')) ?>) akan dialihkan ke jadwal baru. Kuota reschedule (1x) akan ditandai terpakai.</p>
+
+                        <label class="admin-cancel-field">
+                            <span>Catatan Admin (opsional)</span>
+                            <input
+                                type="text"
+                                name="catatan_admin"
+                                class="form-input"
+                                maxlength="255"
+                                placeholder="Contoh: Selisih biaya dibayar saat check-in"
+                            >
+                        </label>
+
+                        <button type="submit" class="btn-primary" <?= ! $reschedulePreview['is_available'] ? 'disabled' : '' ?>>Setujui Reschedule &amp; Pindahkan Jadwal</button>
+                    </form>
+
+                    <form action="<?= base_url('admin/reservations/' . $reservation['id'] . '/reschedule/reject') ?>" method="post" class="admin-cancel-card admin-cancel-card-reject">
+                        <?= csrf_field() ?>
+                        <h3>Tolak Reschedule</h3>
+                        <p class="reservation-detail-muted">Jadwal awal tetap berlaku dan terkunci untuk pelanggan ini.</p>
+
+                        <label class="admin-cancel-field">
+                            <span>Catatan Penolakan (opsional)</span>
+                            <input
+                                type="text"
+                                name="catatan_admin"
+                                class="form-input"
+                                maxlength="255"
+                                placeholder="Alasan penolakan (opsional)..."
+                            >
+                        </label>
+
+                        <button type="submit" class="btn-secondary">Tolak Reschedule</button>
+                    </form>
+                </div>
+            <?php elseif (($reservation['reschedule_status'] ?? null) === 'approved'): ?>
+                <div class="admin-cancel-summary">
+                    <p><strong>Status Reschedule:</strong> Disetujui (kuota 1x sudah digunakan)</p>
+                    <p><strong>Alasan Pelanggan:</strong> <?= esc($reservation['reschedule_reason'] ?: '-') ?></p>
+                    <p><strong>Catatan Admin:</strong> <?= esc($reservation['catatan_admin'] ?: '-') ?></p>
+                </div>
+            <?php elseif (($reservation['reschedule_status'] ?? null) === 'rejected'): ?>
+                <div class="reservation-detail-note">
+                    <strong>Pengajuan reschedule sebelumnya telah ditolak.</strong>
+                    <?php if (! empty($reservation['catatan_admin'])): ?>
+                        <span>Catatan admin: <?= esc($reservation['catatan_admin']) ?></span>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
     <div class="admin-cancel-panel" id="pembatalan-reservasi">
         <h2 class="reservation-cancel-title">Pembatalan Reservasi</h2>
@@ -45,31 +166,38 @@
             <div class="admin-cancel-forms <?= ! empty($isPendingCancel) ? 'has-reject' : '' ?>">
                 <form action="<?= base_url('admin/reservations/' . $reservation['id'] . '/cancel/approve') ?>" method="post" class="admin-cancel-card">
                     <?= csrf_field() ?>
+                    <input type="hidden" name="auto_refund" value="1">
                     <h3><?= ! empty($isPendingCancel) ? 'Setujui Pembatalan &amp; Buka Jadwal' : 'Batalkan Reservasi' ?></h3>
                     <p class="reservation-detail-muted">Status reservasi akan berubah menjadi <strong>Dibatalkan</strong> dan slot ruangan kembali terbuka untuk pelanggan lain.</p>
 
+                    <?php
+                        $selectedCause  = (string) old('pembatalan_oleh', $defaultCause ?? ($isPendingCancel ? 'pelanggan' : 'no_show'));
+                        $defaultAmount  = (float) ($defaultRefund['amount'] ?? 0);
+                    ?>
                     <label class="admin-cancel-field">
                         <span>Penyebab Pembatalan</span>
                         <select name="pembatalan_oleh" id="pembatalan_oleh" class="form-input" required>
-                            <option value="pelanggan" <?= old('pembatalan_oleh', 'pelanggan') === 'pelanggan' ? 'selected' : '' ?>>Permintaan Pelanggan</option>
-                            <option value="no_show" <?= old('pembatalan_oleh') === 'no_show' ? 'selected' : '' ?>>Pelanggan Tidak Hadir (No-Show)</option>
-                            <option value="kolektif" <?= old('pembatalan_oleh') === 'kolektif' ? 'selected' : '' ?>>Kendala Pihak Kolektif</option>
+                            <option value="pelanggan" <?= $selectedCause === 'pelanggan' ? 'selected' : '' ?> <?= empty($isPendingCancel) ? 'disabled' : '' ?>>
+                                Permintaan Pelanggan<?= empty($isPendingCancel) ? ' (menunggu pengajuan user)' : '' ?>
+                            </option>
+                            <option value="no_show" <?= $selectedCause === 'no_show' ? 'selected' : '' ?>>Pelanggan Tidak Hadir (No-Show)</option>
+                            <option value="kolektif" <?= $selectedCause === 'kolektif' ? 'selected' : '' ?>>Kendala Pihak Kolektif</option>
                         </select>
                     </label>
 
                     <label class="admin-cancel-field">
-                        <span>Nominal Refund (Rp)</span>
+                        <span>Nominal Refund Otomatis (Rp)</span>
                         <input
                             type="number"
                             name="refund_nominal"
                             id="refund_nominal"
                             class="form-input"
                             min="0"
-                            max="<?= esc((string) (float) $reservation['total_harga']) ?>"
-                            step="100"
-                            value="<?= esc((string) old('refund_nominal', (string) (float) $refundGuide['amount'])) ?>"
+                            max="<?= esc((string) $paid) ?>"
+                            value="<?= esc((string) $defaultAmount) ?>"
+                            readonly
                         >
-                        <small>Maksimal Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?> (sudah dibayar: Rp <?= esc(number_format($paid, 0, ',', '.')) ?>).</small>
+                        <small id="auto-refund-detail-note"><?= esc((string) ($defaultRefund['note'] ?? '')) ?> (Maksimal: Rp <?= esc(number_format($paid, 0, ',', '.')) ?>)</small>
                     </label>
 
                     <label class="admin-cancel-field">
@@ -134,6 +262,10 @@
                 causeSelect.addEventListener('change', function () {
                     const item = suggestions[causeSelect.value] || suggestions.pelanggan;
                     refundInput.value = item.amount;
+                    const detailNote = document.getElementById('auto-refund-detail-note');
+                    if (detailNote) {
+                        detailNote.textContent = item.note + ' (Otomatis: Rp ' + Math.round(item.amount).toLocaleString('id-ID') + ')';
+                    }
                     if (policyNote) {
                         policyNote.textContent = 'Referensi Kebijakan: ' + item.note + ' (Saran refund: Rp ' + Math.round(item.amount).toLocaleString('id-ID') + ')';
                     }

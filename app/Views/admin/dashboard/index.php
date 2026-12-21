@@ -18,6 +18,15 @@
         </div>
     <?php endif; ?>
 
+    <?php if (($pendingRescheduleCount ?? 0) > 0): ?>
+        <div class="admin-pending-banner" role="alert">
+            <span>
+                Ada <strong><?= esc($pendingRescheduleCount) ?></strong> pengajuan perubahan jadwal (reschedule) yang menunggu tinjauan admin.
+            </span>
+            <a href="<?= base_url('admin/reservations?pengajuan=reschedule') ?>" class="admin-pending-banner-link">Tinjau Reschedule <span aria-hidden="true">→</span></a>
+        </div>
+    <?php endif; ?>
+
     <section class="dashboard-stats" aria-label="Ringkasan statistik">
         <article class="dashboard-stat-card">
             <span class="dashboard-stat-label">Jumlah Ruangan</span>
@@ -61,7 +70,12 @@
                             <tr><td colspan="3" class="dashboard-empty">Tidak ada reservasi yang menunggu pelunasan.</td></tr>
                         <?php else: ?>
                             <?php foreach ($unpaidReservations as $reservation): ?>
-                                <?php $remaining = max(0, (float) $reservation['total_harga'] - (float) $reservation['dp_nominal']); ?>
+                                <?php
+                                    $isWaitingCash = $reservation['status_bayar'] === 'menunggu_pembayaran';
+                                    $remaining = $isWaitingCash
+                                        ? (float) $reservation['total_harga']
+                                        : max(0, (float) $reservation['total_harga'] - (float) $reservation['dp_nominal']);
+                                ?>
                                 <tr>
                                     <td><?= esc($reservation['kode']) ?></td>
                                     <td>
@@ -70,7 +84,7 @@
                                     </td>
                                     <td>
                                         <strong>Rp <?= esc(number_format($remaining, 0, ',', '.')) ?></strong>
-                                        <small class="dashboard-payment-note">DP Dibayar</small>
+                                        <small class="dashboard-payment-note"><?= $isWaitingCash ? 'Menunggu Bayar di Kasir' : 'DP Dibayar' ?></small>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -79,8 +93,8 @@
                 </table>
             </div>
             <div class="dashboard-note-box">
-                <strong>Khusus reservasi yang sudah DP</strong>
-                <span>Admin mencatat pelunasan setelah sisa pembayaran diterima.</span>
+                <strong>Menunggu bayar di kasir atau sisa DP</strong>
+                <span>Admin mengonfirmasi penerimaan DP/Lunas di tempat serta pelunasan sisa DP.</span>
             </div>
         </section>
 
@@ -105,6 +119,7 @@
                             <?php foreach ($scheduleToday as $reservation): ?>
                                 <?php
                                     $statusLabels = [
+                                        'menunggu'   => 'Menunggu Bayar',
                                         'terbooking' => 'Dibooking',
                                         'selesai'    => 'Selesai',
                                         'dibatalkan' => 'Dibatalkan',
