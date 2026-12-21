@@ -998,6 +998,327 @@ body {
     align-items: center;
 }
 
+/* ===== Data Reservasi Admin ===== */
+
+.reservation-admin-page,
+.reservation-detail-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.reservation-count {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border: 1px solid #d7c3a7;
+    border-radius: 999px;
+    background: #fffdf9;
+    color: #6a5745;
+    font-size: 11px;
+}
+
+.reservation-filter-bar {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr .8fr auto auto;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 16px;
+    padding: 10px;
+    border: 1px solid #e1d1bb;
+    border-radius: 9px;
+    background: #f6eee3;
+}
+
+.reservation-filter-bar label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.reservation-filter-bar label span {
+    color: #4e4033;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.reservation-filter-bar .form-input {
+    min-width: 0;
+    border-color: #d6b995;
+    background: #fffdf9;
+}
+
+.reservation-admin-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #dfcdb5;
+    border-radius: 10px;
+    background: #fffdf9;
+}
+
+.reservation-admin-table {
+    width: 100%;
+    min-width: 1030px;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.reservation-admin-table th,
+.reservation-admin-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #eadfce;
+    text-align: left;
+    vertical-align: top;
+}
+
+.reservation-admin-table th {
+    background: #eee1cc;
+    color: #46372b;
+    white-space: nowrap;
+}
+
+.reservation-admin-table tbody tr:nth-child(even) {
+    background: #fcf6ec;
+}
+
+.reservation-admin-table td strong,
+.reservation-admin-table td small {
+    display: block;
+}
+
+.reservation-admin-table td small {
+    margin-top: 4px;
+    color: #776454;
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.reservation-code {
+    max-width: 84px;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.reservation-actions {
+    min-width: 104px;
+}
+
+.reservation-actions .room-action {
+    margin: 2px 2px 2px 0;
+}
+
+.room-action-settle {
+    border-color: #8c6747;
+    background: #795333;
+    color: #fffaf4;
+}
+
+.reservation-payment-status {
+    display: inline-block;
+    padding: 5px 8px;
+    border: 1px solid;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.payment-dp_dibayar {
+    border-color: #d2a04f;
+    background: #fff3d7;
+    color: #8a5b15;
+}
+
+.payment-lunas {
+    border-color: #8aaf7e;
+    background: #eaf4e7;
+    color: #37643a;
+}
+
+.payment-menunggu_pembayaran {
+    border-color: #cbbda9;
+    background: #f3ede4;
+    color: #655747;
+}
+
+.reservation-detail-page {
+    max-width: 100%;
+}
+
+.reservation-detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.reservation-detail-heading h1 {
+    font-size: 18px;
+}
+
+.reservation-detail-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.reservation-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.reservation-detail-grid section,
+.reservation-detail-note {
+    padding: 13px;
+    border: 1px solid #e1cfb5;
+    border-radius: 9px;
+    background: #f7eee2;
+}
+
+.reservation-detail-grid h2,
+.reservation-cancel-title {
+    margin-bottom: 7px;
+    color: #4a392c;
+    font-size: 12px;
+}
+
+.reservation-detail-grid p {
+    margin-top: 4px;
+    color: #5e4c3b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.reservation-detail-note {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+    color: #6a5745;
+    font-size: 11px;
+}
+
+.reservation-cancel-title {
+    margin-top: 18px;
+    color: #31271f;
+    font-size: 13px;
+}
+
+.reservation-detail-muted {
+    color: #806f60;
+    font-size: 11px;
+}
+
+/* Popup konfirmasi aksi admin */
+
+.admin-modal {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(45, 31, 20, .45);
+}
+
+.admin-modal.is-open {
+    display: flex;
+}
+
+.admin-modal-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 22px;
+    border: 1px solid #e0cdb5;
+    border-radius: 12px;
+    background: #fffdf9;
+    box-shadow: 0 12px 36px rgba(58, 35, 18, .25);
+}
+
+.admin-modal-card h2 {
+    margin: 12px 0 6px;
+    color: #352a22;
+    font-size: 21px;
+}
+
+.admin-modal-card > p {
+    color: #725f4e;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.modal-label {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.modal-label-brown {
+    background: #eee1cc;
+    color: #775536;
+}
+
+.modal-label-red {
+    background: #fbe7e2;
+    color: #a33c2b;
+}
+
+.modal-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 13px 0;
+    padding: 13px;
+    border: 1px solid #dfcdb5;
+    border-radius: 9px;
+    background: #f7eee2;
+    color: #6b5745;
+    font-size: 12px;
+}
+
+.modal-summary strong {
+    color: #5b4431;
+}
+
+.modal-summary strong b {
+    float: right;
+    color: #6d4b2f;
+    font-size: 14px;
+}
+
+.modal-summary hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #dfcdb5;
+}
+
+.modal-help {
+    margin: 12px 0 0;
+}
+
+.modal-warning {
+    margin: 12px 0;
+    padding: 10px;
+    border-radius: 7px;
+    background: #fbe7e2;
+    color: #a33c2b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.admin-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.admin-modal-actions form {
+    margin: 0;
+}
+
 @media (max-width: 800px) {
     .room-filter-bar {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1022,6 +1343,19 @@ body {
     .room-filter-bar,
     .room-form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .reservation-filter-bar,
+    .reservation-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reservation-detail-heading {
+        display: block;
+    }
+
+    .reservation-detail-heading > div {
+        margin-top: 10px;
     }
 
     .room-photo-upload {

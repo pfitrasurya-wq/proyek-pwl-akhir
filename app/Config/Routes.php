@@ -55,6 +55,11 @@ $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     $routes->post('rooms/(:num)/toggle-status', 'AdminController::toggleRoomStatus/$1');
     $routes->post('rooms/(:num)/delete', 'AdminController::deleteRoom/$1');
 
+    // Kelola reservasi dan pembayaran
+    $routes->get('reservations', 'AdminController::reservations');
+    $routes->get('reservations/(:num)', 'AdminController::reservationDetail/$1');
+    $routes->post('reservations/(:num)/delete', 'AdminController::deleteReservation/$1');
+
     // Kelola data pengguna (lihat, cari/filter, dan hapus)
     $routes->get('users', 'AdminController::users');
     $routes->post('users/delete/(:num)', 'AdminController::deleteUser/$1');

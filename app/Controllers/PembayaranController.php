@@ -134,6 +134,9 @@ class PembayaranController extends BaseController
         $history       = $this->payments->where('reservation_id', $reservationId)->findAll();
         $totalHarga    = (float) ($reservation['total_harga'] ?? 0);
         $jumlahDibayar = $this->sumPaidPayments($history);
+        if (($reservation['status_bayar'] ?? '') === 'dp_dibayar') {
+            $jumlahDibayar = max($jumlahDibayar, (float) ($reservation['dp_nominal'] ?? 0));
+        }
         $sisaBayar     = max(0.0, round($totalHarga - $jumlahDibayar, 2));
         $now           = date('Y-m-d H:i:s');
 
@@ -158,7 +161,6 @@ class PembayaranController extends BaseController
 
         $this->reservations->update($reservationId, [
             'status_bayar' => 'lunas',
-            'status'       => 'selesai',
         ]);
 
         $db->transComplete();

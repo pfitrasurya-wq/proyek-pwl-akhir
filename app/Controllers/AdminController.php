@@ -255,6 +255,91 @@ class AdminController extends BaseController
         return redirect()->to('/admin/rooms')->with('success', 'Ruangan berhasil dihapus.');
     }
 
+    /** Menampilkan seluruh reservasi untuk dikelola admin. */
+    public function reservations(): string
+    {
+        $keyword       = trim((string) $this->request->getGet('q'));
+        $status        = trim((string) $this->request->getGet('status'));
+        $statusPayment = trim((string) $this->request->getGet('status_bayar'));
+        $tanggal       = trim((string) $this->request->getGet('tanggal'));
+
+        $query = db_connect()->table('reservations r')
+            ->select('r.*, u.nama AS nama_pelanggan, u.no_hp, rm.nama_ruangan')
+            ->join('users u', 'u.id = r.user_id')
+            ->join('rooms rm', 'rm.id = r.room_id');
+
+        if ($keyword !== '') {
+            $query->groupStart()
+                ->like('r.kode', $keyword)
+                ->orLike('u.nama', $keyword)
+                ->groupEnd();
+        }
+        if (in_array($status, ['terbooking', 'selesai', 'dibatalkan'], true)) {
+            $query->where('r.status', $status);
+        }
+        if (in_array($statusPayment, ['menunggu_pembayaran', 'dp_dibayar', 'lunas'], true)) {
+            $query->where('r.status_bayar', $statusPayment);
+        }
+        if ($tanggal !== '') {
+            $query->where('r.tanggal', $tanggal);
+        }
+
+        return view('admin/reservations/index', [
+            'title'         => 'Data Reservasi - Kolektif Space',
+            'reservations'  => $query->orderBy('r.tanggal', 'DESC')->orderBy('r.jam_mulai', 'ASC')->get()->getResultArray(),
+            'keyword'       => $keyword,
+            'status'        => $status,
+            'statusPayment' => $statusPayment,
+            'tanggal'       => $tanggal,
+        ]);
+    }
+
+    /** Menampilkan kartu detail reservasi admin. */
+    public function reservationDetail(int $id): string
+    {
+        $reservation = db_connect()->table('reservations r')
+            ->select('r.*, u.nama AS nama_pelanggan, u.email, u.no_hp, rm.nama_ruangan')
+            ->join('users u', 'u.id = r.user_id')
+            ->join('rooms rm', 'rm.id = r.room_id')
+            ->where('r.id', $id)
+            ->get()
+            ->getRowArray();
+
+        if ($reservation === null) {
+            throw PageNotFoundException::forPageNotFound('Reservasi tidak ditemukan.');
+        }
+
+        $payments = (new \App\Models\PaymentModel())
+            ->where('reservation_id', $id)
+            ->where('status', 'berhasil')
+            ->findAll();
+        $paid = 0.0;
+        foreach ($payments as $payment) {
+            $paid += (float) $payment['jumlah'];
+        }
+        $paid = max($paid, (float) $reservation['dp_nominal']);
+
+        return view('admin/reservations/detail', [
+            'title'       => 'Detail Reservasi - Kolektif Space',
+            'reservation' => $reservation,
+            'paid'        => $paid,
+            'remaining'   => max(0, (float) $reservation['total_harga'] - $paid),
+        ]);
+    }
+
+    /** Menghapus reservasi dari daftar admin, tanpa memproses pembatalan. */
+    public function deleteReservation(int $id): RedirectResponse
+    {
+        $reservationModel = new \App\Models\ReservationModel();
+        if ($reservationModel->find($id) === null) {
+            return redirect()->to('/admin/reservations')->with('error', 'Reservasi tidak ditemukan.');
+        }
+
+        $reservationModel->delete($id);
+
+        return redirect()->to('/admin/reservations')->with('success', 'Reservasi berhasil dihapus dari daftar admin.');
+    }
+
     private function roomInput(): array
     {
         return [
