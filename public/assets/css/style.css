@@ -772,11 +772,6 @@ body {
     background: #fffdf9;
 }
 
-.room-filter-submit {
-    padding-right: 12px;
-    padding-left: 12px;
-}
-
 .room-admin-table-wrap {
     overflow-x: auto;
     border: 1px solid #dfcdb5;

@@ -81,7 +81,7 @@
                                         onsubmit="return confirm('Yakin ingin menghapus pengguna ini?');"
                                     >
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="btn-danger">Hapus</button>
+                                        <button type="submit" class="admin-action admin-action-delete">Hapus</button>
                                     </form>
                                 <?php else: ?>
                                     <span class="admin-text-muted">Dilindungi</span>
