@@ -6,7 +6,7 @@
             <h1 class="admin-page-title">Dashboard Admin</h1>
             <p class="admin-page-subtitle">Ringkasan operasional Kolektif Collaboraction Space &middot; Tanggal Hari Ini: <strong><?= esc($dateText) ?></strong></p>
         </div>
-        <a href="<?= base_url('admin/reservations') ?>" class="dashboard-action">Kelola Semua Reservasi <span aria-hidden="true">→</span></a>
+        <a href="<?= base_url('admin/reservations') ?>" class="btn-primary">Kelola Semua Reservasi <span aria-hidden="true">→</span></a>
     </div>
 
     <?php if (($pendingCancelCount ?? 0) > 0): ?>

@@ -1550,22 +1550,6 @@ body {
     color: #725f4e;
 }
 
-.dashboard-action {
-    flex-shrink: 0;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: #795333;
-    box-shadow: 0 2px 4px rgba(77, 50, 29, .18);
-    color: #fffaf4;
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.dashboard-action:hover {
-    background: #644329;
-}
-
 .dashboard-stats,
 .dashboard-columns {
     display: grid;
@@ -1789,11 +1773,6 @@ body {
 
     .admin-dashboard-header {
         display: block;
-    }
-
-    .dashboard-action {
-        display: inline-block;
-        margin-top: 14px;
     }
 
     .dashboard-stats {
