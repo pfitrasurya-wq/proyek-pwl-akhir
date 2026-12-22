@@ -78,9 +78,9 @@
                                     <?= csrf_field() ?>
                                     <button type="submit" class="admin-action admin-action-toggle"><?= $room['status'] === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' ?></button>
                                 </form>
-                                <form action="<?= base_url('admin/rooms/' . $room['id'] . '/delete') ?>" method="post" onsubmit="return confirm('Yakin ingin menghapus ruangan <?= esc($room['nama_ruangan'], 'js') ?>? Data yang sudah dihapus tidak dapat dikembalikan.');">
+                                <form action="<?= base_url('admin/rooms/' . $room['id'] . '/delete') ?>" method="post">
                                     <?= csrf_field() ?>
-                                    <button type="submit" class="admin-action admin-action-delete" <?= $activeReservations > 0 ? 'disabled title="Masih memiliki reservasi aktif"' : '' ?>>Hapus</button>
+                                    <button type="button" class="admin-action admin-action-delete room-delete-trigger" data-modal="room-delete-modal" data-action="<?= base_url('admin/rooms/' . $room['id'] . '/delete') ?>" data-room-name="<?= esc($room['nama_ruangan']) ?>" <?= $activeReservations > 0 ? 'disabled title="Masih memiliki reservasi aktif"' : '' ?>>Hapus</button>
                                 </form>
                                 <?php if ($activeReservations > 0): ?>
                                     <small class="admin-action-note">Ada reservasi aktif (BR-13)</small>
@@ -91,6 +91,25 @@
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+</div>
+
+<div class="admin-modal" id="room-delete-modal" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="room-delete-modal-title">
+        <span class="modal-label modal-label-red">TINDAKAN ADMIN</span>
+        <h2 id="room-delete-modal-title">Hapus ruangan?</h2>
+        <p>Ruangan ini akan dihapus dari daftar ruangan. Tindakan ini tidak dapat dibatalkan.</p>
+        <div class="modal-summary">
+            <strong id="room-delete-name">-</strong>
+        </div>
+        <div class="modal-warning">Ruangan yang masih memiliki reservasi aktif tidak dapat dihapus.</div>
+        <div class="admin-modal-actions">
+            <button type="button" class="btn-secondary modal-close">Batal</button>
+            <form id="room-delete-form" method="post">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn-danger">Hapus Ruangan</button>
+            </form>
+        </div>
     </div>
 </div>
 <?= $this->endSection() ?>
