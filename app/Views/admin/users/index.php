@@ -10,7 +10,7 @@
     </div>
 
     <!-- Form pencarian dan filter role pengguna -->
-    <form action="<?= base_url('admin/users') ?>" method="get" class="admin-filter-bar">
+    <form action="<?= base_url('admin/users') ?>" method="get" class="admin-filter-bar user-filter-bar">
         <label>
             <span>Cari Nama atau Email</span>
             <input
