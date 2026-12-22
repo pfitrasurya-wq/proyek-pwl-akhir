@@ -900,6 +900,12 @@ body {
     cursor: not-allowed;
 }
 
+.admin-action:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 .admin-action-note {
     display: block;
     max-width: 102px;

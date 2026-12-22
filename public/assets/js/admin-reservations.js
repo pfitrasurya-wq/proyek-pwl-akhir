@@ -131,7 +131,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnReschedule = document.getElementById('adm-detail-open-reschedule');
         const btnCancel = document.getElementById('adm-detail-open-cancel');
         if (btnReschedule) {
-            btnReschedule.hidden = !item.is_pending_reschedule;
+            const hasRescheduleRequest = Boolean(item.is_pending_reschedule && item.reschedule_preview);
+            btnReschedule.hidden = false;
+            btnReschedule.disabled = !hasRescheduleRequest;
+            btnReschedule.title = hasRescheduleRequest
+                ? 'Tinjau pengajuan reschedule pelanggan'
+                : 'Belum ada pengajuan reschedule dari pelanggan';
             btnReschedule.dataset.id = String(item.id);
         }
         if (btnCancel) {
