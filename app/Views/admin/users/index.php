@@ -1,34 +1,43 @@
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
-    <div class="page-header">
-        <h1 class="page-title">Data Pengguna</h1>
-        <p class="page-subtitle">Daftar akun pelanggan dan admin yang terdaftar di Kolektif Space.</p>
+<div class="admin-users-page">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Data Pengguna</h1>
+            <p class="admin-page-subtitle">Daftar akun pelanggan dan admin yang terdaftar di Kolektif Space.</p>
+        </div>
     </div>
 
     <!-- Form pencarian dan filter role pengguna -->
-    <form action="<?= base_url('admin/users') ?>" method="get" class="filter-bar">
-        <input
-            type="text"
-            name="q"
-            class="form-input filter-input"
-            placeholder="Cari nama atau email..."
-            value="<?= esc($keyword ?? '') ?>"
-        >
+    <form action="<?= base_url('admin/users') ?>" method="get" class="admin-filter-bar">
+        <label>
+            <span>Cari Nama atau Email</span>
+            <input
+                type="text"
+                name="q"
+                class="form-input admin-filter-input"
+                placeholder="Cari nama atau email..."
+                value="<?= esc($keyword ?? '') ?>"
+            >
+        </label>
 
-        <select name="role" class="form-input filter-select">
-            <option value="">Semua Role</option>
-            <option value="pelanggan" <?= ($roleFilter ?? '') === 'pelanggan' ? 'selected' : '' ?>>Pelanggan</option>
-            <option value="admin" <?= ($roleFilter ?? '') === 'admin' ? 'selected' : '' ?>>Admin</option>
-        </select>
+        <label>
+            <span>Role Pengguna</span>
+            <select name="role" class="form-input admin-filter-select">
+                <option value="">Semua Role</option>
+                <option value="pelanggan" <?= ($roleFilter ?? '') === 'pelanggan' ? 'selected' : '' ?>>Pelanggan</option>
+                <option value="admin" <?= ($roleFilter ?? '') === 'admin' ? 'selected' : '' ?>>Admin</option>
+            </select>
+        </label>
 
         <button type="submit" class="btn-primary">Cari</button>
         <a href="<?= base_url('admin/users') ?>" class="btn-secondary">Reset</a>
     </form>
 
     <!-- Tabel daftar pengguna -->
-    <div class="table-wrapper">
-        <table class="data-table">
+    <div class="admin-table-wrap">
+        <table class="admin-table">
             <thead>
                 <tr>
                     <th>No</th>
@@ -54,12 +63,12 @@
                             <td><?= esc($user['email']) ?></td>
                             <td><?= esc($user['no_hp']) ?></td>
                             <td>
-                                <span class="badge <?= $user['role'] === 'admin' ? 'badge-admin' : 'badge-pelanggan' ?>">
+                                <span class="admin-badge <?= $user['role'] === 'admin' ? 'admin-badge-admin' : 'admin-badge-customer' ?>">
                                     <?= esc($user['role']) ?>
                                 </span>
                             </td>
                             <td>
-                                <span class="badge <?= $user['status'] === 'aktif' ? 'badge-aktif' : 'badge-nonaktif' ?>">
+                                <span class="admin-badge <?= $user['status'] === 'aktif' ? 'admin-badge-active' : 'admin-badge-inactive' ?>">
                                     <?= esc($user['status']) ?>
                                 </span>
                             </td>
@@ -75,7 +84,7 @@
                                         <button type="submit" class="btn-danger">Hapus</button>
                                     </form>
                                 <?php else: ?>
-                                    <span class="text-muted">Dilindungi</span>
+                                    <span class="admin-text-muted">Dilindungi</span>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -83,5 +92,6 @@
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
     </div>
 <?= $this->endSection() ?>

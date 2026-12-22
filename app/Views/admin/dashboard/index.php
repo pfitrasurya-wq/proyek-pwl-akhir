@@ -3,8 +3,8 @@
 <?= $this->section('content') ?>
     <div class="admin-dashboard-header">
         <div>
-            <h1 class="page-title">Dashboard Admin</h1>
-            <p class="page-subtitle">Ringkasan operasional Kolektif Collaboraction Space &middot; Tanggal Hari Ini: <strong><?= esc($dateText) ?></strong></p>
+            <h1 class="admin-page-title">Dashboard Admin</h1>
+            <p class="admin-page-subtitle">Ringkasan operasional Kolektif Collaboraction Space &middot; Tanggal Hari Ini: <strong><?= esc($dateText) ?></strong></p>
         </div>
         <a href="<?= base_url('admin/reservations') ?>" class="dashboard-action">Kelola Semua Reservasi <span aria-hidden="true">→</span></a>
     </div>

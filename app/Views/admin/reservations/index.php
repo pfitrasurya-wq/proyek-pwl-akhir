@@ -2,10 +2,10 @@
 
 <?= $this->section('content') ?>
 <div class="reservation-admin-page">
-    <div class="room-admin-heading">
+    <div class="admin-page-header">
         <div>
-            <h1 class="page-title">Kelola Reservasi &amp; Pembayaran</h1>
-            <p class="page-subtitle">Pantau pembayaran masuk dan catat pelunasan untuk reservasi yang sudah DP.</p>
+            <h1 class="admin-page-title">Kelola Reservasi &amp; Pembayaran</h1>
+            <p class="admin-page-subtitle">Pantau pembayaran masuk dan catat pelunasan untuk reservasi yang sudah DP.</p>
         </div>
         <div class="reservation-heading-badges">
             <?php if (($pendingCancelCount ?? 0) > 0): ?>
@@ -22,14 +22,14 @@
         </div>
     </div>
 
-    <form action="<?= base_url('admin/reservations') ?>" method="get" class="reservation-filter-bar">
+    <form action="<?= base_url('admin/reservations') ?>" method="get" class="admin-filter-bar reservation-filter-bar">
         <label>
             <span>Cari Nama Pelanggan / Kode</span>
-            <input type="search" name="q" class="form-input" value="<?= esc($keyword) ?>" placeholder="Contoh: Rina atau RSV-...">
+            <input type="search" name="q" class="form-input admin-filter-input" value="<?= esc($keyword) ?>" placeholder="Contoh: Rina atau RSV-...">
         </label>
         <label>
             <span>Status Reservasi</span>
-            <select name="status" class="form-input">
+            <select name="status" class="form-input admin-filter-select">
                 <option value="">Semua Status</option>
                 <option value="menunggu" <?= $status === 'menunggu' ? 'selected' : '' ?>>Menunggu Bayar</option>
                 <option value="terbooking" <?= $status === 'terbooking' ? 'selected' : '' ?>>Dibooking</option>
@@ -39,7 +39,7 @@
         </label>
         <label>
             <span>Status Pembayaran</span>
-            <select name="status_bayar" class="form-input">
+            <select name="status_bayar" class="form-input admin-filter-select">
                 <option value="">Semua Pembayaran</option>
                 <option value="menunggu_pembayaran" <?= $statusPayment === 'menunggu_pembayaran' ? 'selected' : '' ?>>Menunggu Pembayaran</option>
                 <option value="dp_dibayar" <?= $statusPayment === 'dp_dibayar' ? 'selected' : '' ?>>DP Dibayar</option>
@@ -48,7 +48,7 @@
         </label>
         <label>
             <span>Pengajuan</span>
-            <select name="pengajuan" class="form-input">
+            <select name="pengajuan" class="form-input admin-filter-select">
                 <option value="">Semua</option>
                 <option value="batal" <?= ($pengajuan ?? '') === 'batal' ? 'selected' : '' ?>>Menunggu Tinjauan Batal</option>
                 <option value="reschedule" <?= ($pengajuan ?? '') === 'reschedule' ? 'selected' : '' ?>>Menunggu Tinjauan Reschedule</option>
@@ -56,9 +56,9 @@
         </label>
         <label>
             <span>Filter Tanggal</span>
-            <input type="date" name="tanggal" class="form-input" value="<?= esc($tanggal) ?>">
+            <input type="date" name="tanggal" class="form-input admin-filter-input" value="<?= esc($tanggal) ?>">
         </label>
-        <button type="submit" class="btn-secondary">Cari</button>
+        <button type="submit" class="btn-primary">Cari</button>
         <a href="<?= base_url('admin/reservations') ?>" class="btn-secondary">Reset</a>
     </form>
 
@@ -101,12 +101,12 @@
                             <td>
                                 <span class="dashboard-status status-<?= esc($reservation['status']) ?>"><?= esc($statusLabels[$reservation['status']] ?? $reservation['status']) ?></span>
                                 <?php if ($isPendingCancel): ?>
-                                    <span class="badge-admin-pending-cancel">Pengajuan Batal</span>
+                                    <span class="admin-badge admin-badge-pending-cancel">Pengajuan Batal</span>
                                     <?php if (! empty($reservation['cancellation_reason'])): ?>
                                         <small><?= esc($reservation['cancellation_reason']) ?></small>
                                     <?php endif; ?>
                                 <?php elseif ($isPendingReschedule): ?>
-                                    <span class="badge-admin-pending-reschedule">Pengajuan Reschedule</span>
+                                    <span class="admin-badge admin-badge-pending-reschedule">Pengajuan Reschedule</span>
                                     <?php if (! empty($reservation['reschedule_tanggal'])): ?>
                                         <small>Usulan: <?= esc($reservation['reschedule_tanggal']) ?> &middot; <?= esc(substr((string) $reservation['reschedule_jam_mulai'], 0, 5)) ?>–<?= esc(substr((string) $reservation['reschedule_jam_selesai'], 0, 5)) ?></small>
                                     <?php endif; ?>
@@ -115,21 +115,21 @@
                             <td><span class="reservation-payment-status payment-<?= esc($reservation['status_bayar']) ?>"><?= esc($paymentLabels[$reservation['status_bayar']] ?? $reservation['status_bayar']) ?></span></td>
                             <td class="reservation-actions">
                                 <?php if ($isPendingCancel): ?>
-                                    <button type="button" class="room-action room-action-review" data-modal="cancel-review-modal" data-id="<?= esc($reservation['id']) ?>">Tinjau Batal</button>
+                                    <button type="button" class="admin-action admin-action-review" data-modal="cancel-review-modal" data-id="<?= esc($reservation['id']) ?>">Tinjau Batal</button>
                                 <?php elseif ($isPendingReschedule): ?>
-                                    <button type="button" class="room-action room-action-review" data-modal="reschedule-review-modal" data-id="<?= esc($reservation['id']) ?>">Tinjau Reschedule</button>
+                                    <button type="button" class="admin-action admin-action-review" data-modal="reschedule-review-modal" data-id="<?= esc($reservation['id']) ?>">Tinjau Reschedule</button>
                                 <?php endif; ?>
-                                <button type="button" class="room-action room-action-edit" data-modal="detail-reservation-modal" data-id="<?= esc($reservation['id']) ?>">Lihat Detail</button>
+                                <button type="button" class="admin-action admin-action-edit" data-modal="detail-reservation-modal" data-id="<?= esc($reservation['id']) ?>">Lihat Detail</button>
                                 <?php if (($reservation['metode_bayar'] ?? '') === 'di_tempat' && $reservation['status_bayar'] === 'menunggu_pembayaran' && $reservation['status'] !== 'dibatalkan'): ?>
                                     <?php if ($reservation['opsi_bayar'] === 'dp'): ?>
-                                        <button type="button" class="room-action room-action-settle" data-modal="settle-modal" data-settle-mode="confirm_dp" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/terima-dp') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>" data-total="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>" data-dp="Rp 0" data-remaining="Rp <?= esc(number_format(round((float) $reservation['total_harga'] * 0.30, 2), 0, ',', '.')) ?>">Terima DP</button>
+                                        <button type="button" class="admin-action admin-action-settle" data-modal="settle-modal" data-settle-mode="confirm_dp" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/terima-dp') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>" data-total="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>" data-dp="Rp 0" data-remaining="Rp <?= esc(number_format(round((float) $reservation['total_harga'] * 0.30, 2), 0, ',', '.')) ?>">Terima DP</button>
                                     <?php else: ?>
-                                        <button type="button" class="room-action room-action-settle" data-modal="settle-modal" data-settle-mode="confirm_lunas" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/lunasi') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>" data-total="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>" data-dp="Rp 0" data-remaining="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>">Terima Lunas</button>
+                                        <button type="button" class="admin-action admin-action-settle" data-modal="settle-modal" data-settle-mode="confirm_lunas" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/lunasi') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>" data-total="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>" data-dp="Rp 0" data-remaining="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>">Terima Lunas</button>
                                     <?php endif; ?>
                                 <?php elseif ($reservation['status_bayar'] === 'dp_dibayar' && $reservation['status'] !== 'dibatalkan'): ?>
-                                    <button type="button" class="room-action room-action-settle" data-modal="settle-modal" data-settle-mode="settle" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/lunasi') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>" data-total="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>" data-dp="Rp <?= esc(number_format((float) $reservation['dp_nominal'], 0, ',', '.')) ?>" data-remaining="Rp <?= esc(number_format($remaining, 0, ',', '.')) ?>">Pelunasan</button>
+                                    <button type="button" class="admin-action admin-action-settle" data-modal="settle-modal" data-settle-mode="settle" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/lunasi') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>" data-total="Rp <?= esc(number_format((float) $reservation['total_harga'], 0, ',', '.')) ?>" data-dp="Rp <?= esc(number_format((float) $reservation['dp_nominal'], 0, ',', '.')) ?>" data-remaining="Rp <?= esc(number_format($remaining, 0, ',', '.')) ?>">Pelunasan</button>
                                 <?php endif; ?>
-                                <button type="button" class="room-action room-action-delete" data-modal="delete-reservation-modal" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/delete') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>">Hapus</button>
+                                <button type="button" class="admin-action admin-action-delete" data-modal="delete-reservation-modal" data-action="<?= base_url('admin/reservations/' . $reservation['id'] . '/delete') ?>" data-id="<?= esc($reservation['id']) ?>" data-code="<?= esc($reservation['kode']) ?>" data-customer="<?= esc($reservation['nama_pelanggan']) ?>" data-room="<?= esc($reservation['nama_ruangan']) ?>">Hapus</button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -203,7 +203,7 @@
 
         <div class="admin-modal-actions">
             <button type="button" class="btn-secondary modal-close">Tutup</button>
-            <button type="button" id="adm-detail-open-reschedule" class="room-action room-action-review" hidden>Tinjau Reschedule</button>
+            <button type="button" id="adm-detail-open-reschedule" class="admin-action admin-action-review" hidden>Tinjau Reschedule</button>
             <button type="button" id="adm-detail-open-cancel" class="btn-danger" hidden>Batalkan / Tinjau Batal</button>
         </div>
     </div>

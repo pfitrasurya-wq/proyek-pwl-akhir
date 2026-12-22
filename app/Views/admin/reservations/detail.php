@@ -10,7 +10,7 @@
     <div class="reservation-detail-heading">
         <h1>Detail Reservasi — <?= esc($reservation['kode']) ?></h1>
         <div>
-            <a href="<?= base_url('admin/reservations') ?>" class="room-action room-action-edit">Kembali</a>
+            <a href="<?= base_url('admin/reservations') ?>" class="admin-action admin-action-edit">Kembali</a>
             <span class="dashboard-status status-<?= esc($reservation['status']) ?>"><?= esc($statusLabels[$reservation['status']] ?? $reservation['status']) ?></span>
             <span class="reservation-payment-status payment-<?= esc($reservation['status_bayar']) ?>"><?= esc($paymentLabel) ?></span>
         </div>

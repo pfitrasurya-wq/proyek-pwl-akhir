@@ -3,9 +3,9 @@
 <?= $this->section('content') ?>
 <?php $isEdit = $room !== null; ?>
 <div class="room-form-page">
-    <div class="room-admin-heading">
+    <div class="admin-page-header">
         <div>
-            <h1 class="page-title"><?= $isEdit ? 'Edit Data Ruangan' : 'Tambah Ruangan Baru' ?></h1>
+            <h1 class="admin-page-title"><?= $isEdit ? 'Edit Data Ruangan' : 'Tambah Ruangan Baru' ?></h1>
         </div>
         <a href="<?= base_url('admin/rooms') ?>" class="btn-secondary">← Kembali ke Data Ruangan</a>
     </div>
