@@ -78,10 +78,9 @@
                                     <form
                                         action="<?= base_url('admin/users/delete/' . $user['id']) ?>"
                                         method="post"
-                                        onsubmit="return confirm('Yakin ingin menghapus pengguna ini?');"
                                     >
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="admin-action admin-action-delete">Hapus</button>
+                                        <button type="button" class="admin-action admin-action-delete user-delete-trigger" data-modal="user-delete-modal" data-action="<?= base_url('admin/users/delete/' . $user['id']) ?>" data-user-name="<?= esc($user['nama']) ?>" data-user-email="<?= esc($user['email']) ?>">Hapus</button>
                                     </form>
                                 <?php else: ?>
                                     <span class="admin-text-muted">Dilindungi</span>
@@ -94,4 +93,24 @@
         </table>
     </div>
     </div>
+
+<div class="admin-modal" id="user-delete-modal" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="user-delete-modal-title">
+        <span class="modal-label modal-label-red">TINDAKAN ADMIN</span>
+        <h2 id="user-delete-modal-title">Hapus pengguna?</h2>
+        <p>Pengguna ini akan dihapus dari daftar akun. Tindakan ini tidak dapat dibatalkan.</p>
+        <div class="modal-summary">
+            <strong id="user-delete-name">-</strong>
+            <span id="user-delete-email">-</span>
+        </div>
+        <div class="modal-warning">Pastikan pengguna yang dipilih sudah benar sebelum melanjutkan penghapusan.</div>
+        <div class="admin-modal-actions">
+            <button type="button" class="btn-secondary modal-close">Batal</button>
+            <form id="user-delete-form" method="post">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn-danger">Hapus Pengguna</button>
+            </form>
+        </div>
+    </div>
+</div>
 <?= $this->endSection() ?>
